@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Tous les arbitres — Meylan HB 26-27</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rouge:#E8001D;--noir:#0D0D0D;--blanc:#F5F2EC;--gris:#1A1A1A;--gris-mid:#2E2E2E;
+  --accent:#FFD100;--texte-doux:#9A9A9A;--bleu:#4A9FFF;
+  --muted:#9A9A9A;--ins:#e53935;--opt:#fb8c00;--cor:#43a047;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--noir);color:var(--blanc);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+.top-stripe,.bottom-stripe{height:4px;background:linear-gradient(90deg,var(--rouge) 0%,var(--accent) 50%,var(--rouge) 100%)}
+
+/* HEADER */
+header{padding:2.5rem 3rem 2rem;display:flex;align-items:center;gap:1.5rem;border-bottom:1px solid #222}
+.logo-badge{width:75px;height:75px;border-radius:4px;flex-shrink:0;object-fit:contain}
+.header-text h1{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:3px;line-height:1}
+.header-text p{font-size:.72rem;color:var(--texte-doux);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+
+/* HERO */
+.app-hero{padding:4rem 3rem 3rem;position:relative;overflow:hidden}
+.app-hero::before{
+  content:'ARBITRAGE';position:absolute;right:-1rem;top:50%;transform:translateY(-50%);
+  font-family:'Bebas Neue',sans-serif;font-size:12rem;color:rgba(255,255,255,.03);
+  pointer-events:none;letter-spacing:4px;white-space:nowrap;
+}
+.app-hero .hero-label{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--bleu);margin-bottom:1rem}
+.app-hero h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.8rem,6vw,5rem);letter-spacing:4px;line-height:1}
+.app-hero h2 span{color:var(--bleu)}
+.app-hero .hero-sub{margin-top:1rem;font-size:.85rem;color:var(--texte-doux);font-weight:300;max-width:480px;line-height:1.6}
+
+.section-title{padding:0 3rem 1.2rem;font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--texte-doux);border-bottom:1px solid #222;margin-bottom:2rem}
+
+/* Cartes arbitres */
+.person{background:var(--gris);border:1px solid #222;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:background .2s}
+.person::after{content:'';position:absolute;left:0;top:0;width:3px;height:100%;background:var(--bleu);transform:scaleY(0);transform-origin:bottom;transition:transform .3s ease}
+.person:hover{background:var(--gris-mid)}
+.person:hover::after{transform:scaleY(1)}
+.person-photo{aspect-ratio:1/1;background:#252525;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.person-photo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.person-photo .initiales{font-family:'Bebas Neue',sans-serif;font-size:4rem;letter-spacing:4px;color:var(--bleu);opacity:.6}
+.person-info{padding:1.2rem 1.4rem 1.5rem}
+.person-name{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:2px;line-height:1.1}
+.person-grade{font-size:.75rem;color:var(--texte-doux);font-weight:300;line-height:1.5;margin-top:.3rem}
+.person-bons{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--texte-doux);margin-top:.3rem}
+.person-bons b{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;font-weight:400;color:var(--blanc);margin-left:.3rem}
+.person-count{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-top:.6rem}
+.people-grid{padding:0 3rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;margin-bottom:3rem}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.2rem;padding:0 3rem;margin-bottom:3rem}
+.stat{background:var(--gris);border:1px solid #222;padding:1.4rem 1.6rem;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;transition:background .2s}
+.stat::after{content:'';position:absolute;left:0;top:0;width:3px;height:100%;background:var(--bleu);transform:scaleY(0);transform-origin:bottom;transition:transform .3s ease}
+.stat:hover{background:var(--gris-mid)}
+.stat:hover::after{transform:scaleY(1)}
+.stat b{display:block;font-family:'Bebas Neue',sans-serif;font-size:2.4rem;letter-spacing:3px;font-weight:400;line-height:1.1}
+.stat small{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--texte-doux);margin-top:.3rem}
+
+
+.person.clickable{cursor:pointer}
+.admin-bar{display:flex;align-items:center;gap:1.5rem;padding:.8rem 3rem;background:#111;border-bottom:1px solid #222}
+.admin-bar button{background:none;border:1px solid var(--bleu);color:var(--bleu);font:inherit;font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;padding:7px 14px;border-radius:2px;cursor:pointer;transition:background .2s,color .2s}
+.admin-bar button:hover{background:var(--bleu);color:var(--noir)}
+.admin-bar span{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+.profile-zone{padding:0 3rem;display:grid;grid-template-columns:240px 1fr;gap:1.2rem;margin-bottom:3rem;align-items:stretch}
+.profile-zone .stats{grid-template-columns:1fr;padding:0;margin-bottom:0}
+.person.lead::after{transform:scaleY(1)}
+.person.lead .person-grade{color:var(--bleu)}
+.suivis{margin:0 3rem 3rem;background:var(--gris);border:1px solid #222}
+.row{border-bottom:1px solid #222;cursor:pointer;transition:background .2s}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--gris-mid)}
+.sum{display:grid;grid-template-columns:60px 1fr 110px 30px;gap:1rem;align-items:center;padding:1.2rem 1.5rem}
+.date{text-align:center;font-size:.62rem;color:var(--muted)}
+.date strong{display:block;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--blanc);font-weight:400;letter-spacing:2px}
+.rencontre{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:2px;line-height:1.1}
+.meta{font-size:.72rem;color:var(--texte-doux);font-weight:300;margin-top:4px}
+.dom{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;text-align:center}
+.arrow{color:#444;transition:transform .2s;text-align:center}
+.row.open{background:var(--gris-mid)}
+.row.open .arrow{transform:rotate(180deg);color:var(--bleu)}
+.detail{display:none;background:#111;padding:1.4rem 1.5rem;cursor:default;border-top:1px solid #222}
+.row.open .detail{display:block}
+.crit{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:6px 0;font-size:.76rem;color:#888;border-bottom:1px solid #1c1c1c}
+.tag{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:2px;white-space:nowrap;border:1px solid}
+.t-ins{color:var(--ins);background:rgba(229,57,53,.12);border-color:rgba(229,57,53,.25)}
+.t-opt{color:var(--opt);background:rgba(251,140,0,.12);border-color:rgba(251,140,0,.25)}
+.t-cor{color:var(--cor);background:rgba(67,160,71,.12);border-color:rgba(67,160,71,.25)}
+.t-tres{color:var(--bleu);background:rgba(74,159,255,.12);border-color:rgba(74,159,255,.3)}
+.t-nr{color:#555;border-color:#2a2a2a}
+.d-title{font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--texte-doux);margin:1.4rem 0 .7rem}
+.d-title:first-child{margin-top:0}
+.comment{font-size:.8rem;color:var(--texte-doux);line-height:1.7;font-style:italic;font-weight:300}
+.c-ins{color:var(--ins)}.c-opt{color:var(--opt)}.c-cor{color:var(--cor)}.c-tres{color:var(--bleu)}
+.empty{padding:3rem 0;text-align:center;color:#555;font-size:.8rem}
+
+/* FOOTER */
+footer{margin-top:3rem;padding:1.5rem 3rem;border-top:1px solid #222;display:flex;align-items:center;justify-content:space-between}
+footer p{font-size:.68rem;color:var(--texte-doux);letter-spacing:1px}
+
+@media(max-width:700px){
+  header,footer,.app-hero,.section-title{padding-left:1.2rem;padding-right:1.2rem}
+  .app-hero::before{display:none}
+  .people-grid{padding:0 1.2rem;grid-template-columns:repeat(2,1fr);gap:.8rem}
+  .person-info{padding:1rem}
+  .stats{padding:0 1.2rem}
+  .admin-bar{padding-left:1.2rem;padding-right:1.2rem}
+  .profile-zone{grid-template-columns:1fr;padding:0 1.2rem}
+  .profile-zone .stats{padding:0}
+  .person.lead{max-width:260px}
+  .suivis{margin:0 1.2rem 2rem}
+  .sum{grid-template-columns:50px 1fr 80px 20px;padding:1rem}
+  .detail{padding:1.2rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<script src="nav.js"></script>
+
+<main id="app"><div class="empty">Chargement…</div></main>
+
+<script>
+const PHOTOS_URL = "https://5138021.github.io/espace-suivis/photos/";
+const T3 = "Juge Arbitre Jeune Territorial T3";
+const CLUB = "Juge Arbitre Jeune Club";
+
+// Même liste que l'espace personnel (sans identifiants)
+const COMPTES = [
+  { arbitre: "Augustin Mavraganis", photo: "Augustin Mavraganis.jpg", grade: T3 },
+  { arbitre: "Eden Maujean",        photo: "chrome_screenshot_3 sept. 2024 21_36_29 GMT+02_00.png", grade: CLUB },
+  { arbitre: "Elena Lucatelli",     photo: "1693921848069..jpg", grade: T3 },
+  { arbitre: "Elikya Mulomba",      photo: "Elikya_MULOMBA.jpeg", grade: CLUB },
+  { arbitre: "Eliott Maujean",      photo: "Eliott_MAUJEAN.jpg", grade: CLUB },
+  { arbitre: "Ilona Tour",          photo: "Ilona_TOUR.jpg", grade: T3 },
+  { arbitre: "Kylian Tour",         photo: "Kylian_TOUR.jpg", grade: T3 },
+  { arbitre: "Mallo Pinto",         photo: "", grade: "Juge Arbitre Jeune" },
+  { arbitre: "Maxime Cournede",     photo: "IMG_1518.jpg", grade: CLUB },
+  { arbitre: "Meloe Goleret",       photo: "Meloe_GOLERET.jpg", grade: CLUB },
+  { arbitre: "Nathan Cournede",     photo: "Nathan_COURNEDE.jpeg", grade: CLUB },
+  { arbitre: "Tim Tour",            photo: "1000084110.jpg", grade: CLUB },
+  { arbitre: "Nathan Coynet",       photo: "Nathan_COYNET.jpg", grade: CLUB },
+  { arbitre: "Lucas Mignot",        photo: "IMG_0097.png", grade: CLUB },
+  { arbitre: "Louis Filippi",       photo: "Louis-FILIPPI.jpg", grade: CLUB },
+  { arbitre: "Jens Morlot",         photo: "Jen_MORLOT.jpg", grade: CLUB },
+];
+
+// DONNÉES — lues directement dans la page GitHub des suivis
+const SOURCE_URL = "https://5138021.github.io/espace-suivis/suivis-26-27.html";
+let MONTANTS_CATEGORIE = { "default": 5 };
+let SUIVIS = [];
+let LISTE = [];
+const CRITERES = ["Comprend le jeu","Appréciation des duels","Sanctions sportives","Sanctions disciplinaires","Placement et déplacement","Gestes et coup de sifflet","Responsable / Décideur / Réactif","Marcher / dribble","Défense en zone","Jeu passif","Autres règles","Impression générale","Communication entre arbitres"];
+const TC="Très correct", C="Correct", O="À optimiser", I="Insuffisant";
+
+function extraire(texte, nom, fin){
+  const debut = texte.indexOf('const ' + nom + ' ');
+  if (debut < 0) return null;
+  const eq = texte.indexOf('=', debut) + 1;
+  const stop = texte.indexOf(fin, eq);
+  if (stop < 0) return null;
+  return new Function('return ' + texte.slice(eq, stop + fin.length - 1))();
+}
+async function chargerDonnees(){
+  const r = await fetch(SOURCE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const t = await r.text();
+  const s = extraire(t, 'SUIVIS', '\n];');
+  if (!Array.isArray(s)) throw new Error('Tableau SUIVIS introuvable');
+  SUIVIS = s;
+  const m = extraire(t, 'MONTANTS_CATEGORIE', '\n};');
+  if (m) MONTANTS_CATEGORIE = m;
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tagCls = v => ({[I]:'t-ins',[O]:'t-opt',[C]:'t-cor',[TC]:'t-tres'}[v] || 't-nr');
+const txtCls = v => ({[I]:'c-ins',[O]:'c-opt',[C]:'c-cor',[TC]:'c-tres'}[v] || '');
+const SHORT = {[I]:'Insuffisant',[O]:'À optimiser',[C]:'Correct',[TC]:'Très correct'};
+const MOIS = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
+function dominant(evals){
+  const n = {[I]:0,[O]:0,[C]:0,[TC]:0};
+  Object.values(evals || {}).forEach(v => { if(v in n) n[v]++; });
+  let best='', max=0;
+  for (const k in n) if(n[k] > max){ max=n[k]; best=k; }
+  return best;
+}
+function montant(r){ const c=(r.match(/^(\S+)/)||[])[1]; return MONTANTS_CATEGORIE[c] ?? MONTANTS_CATEGORIE.default; }
+const euros = v => v.toFixed(2).replace('.',',').replace(',00','') + ' €';
+const suivisDe = nom => SUIVIS.filter(s => s.ja1 === nom || s.ja2 === nom);
+
+function photoHtml(compte){
+  const nom = compte.arbitre;
+  const initiales = nom.split(' ').map(x => x[0]).join('').toUpperCase();
+  return compte.photo
+    ? `<img src="${PHOTOS_URL + encodeURIComponent(compte.photo)}" alt="${esc(nom)}" data-initiales="${esc(initiales)}" onerror="photoFallback(this)">`
+    : `<div class="initiales">${esc(initiales)}</div>`;
+}
+function nomAffiche(nom){
+  const p = nom.split(' ');
+  return esc(p[0]) + ' ' + esc(p.slice(1).join(' ').toUpperCase());
+}
+function photoFallback(img){
+  const d = document.createElement('div');
+  d.className = 'initiales';
+  d.textContent = img.dataset.initiales || '';
+  img.replaceWith(d);
+}
+
+function showAdmin(){
+  const liste = LISTE = [...COMPTES].sort((a,b) => a.arbitre.localeCompare(b.arbitre, 'fr'));
+  const totalBons = liste.reduce((t, c) => t + suivisDe(c.arbitre).reduce((u, x) => u + montant(x.rencontre), 0), 0);
+  const sansSuivi = liste.filter(c => suivisDe(c.arbitre).length === 0).length;
+
+  const cartes = liste.map((c, i) => {
+    const sv = suivisDe(c.arbitre), n = sv.length;
+    const bons = sv.reduce((t, x) => t + montant(x.rencontre), 0);
+    return `<div class="person clickable" onclick="voir(${i})">
+      <div class="person-photo">${photoHtml(c)}</div>
+      <div class="person-info">
+        <div class="person-name">${nomAffiche(c.arbitre)}</div>
+        <div class="person-grade">${esc(c.grade || 'Juge Arbitre Jeune')}</div>
+        <div class="person-count">${n} suivi${n > 1 ? 's' : ''}</div>
+        <div class="person-bons">Bons d'achat<b>${euros(bons)}</b></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('app').innerHTML = `
+    <section class="app-hero">
+      <p class="hero-label">Espace administrateur · Saison 26-27</p>
+      <h2>Tous les <span>arbitres</span></h2>
+      <p class="hero-sub">Clique sur un arbitre pour voir son espace tel qu'il le voit.</p>
+    </section>
+
+    <p class="section-title">Vue d'ensemble</p>
+    <div class="stats">
+      <div class="stat"><b>${liste.length}</b><small>Arbitres</small></div>
+      <div class="stat"><b>${SUIVIS.length}</b><small>Suivis enregistrés</small></div>
+      <div class="stat"><b style="color:${sansSuivi ? 'var(--opt)' : 'var(--cor)'}">${sansSuivi}</b><small>Arbitres sans suivi</small></div>
+      <div class="stat"><b style="color:var(--accent)">${euros(totalBons)}</b><small>Bons d'achat cumulés</small></div>
+    </div>
+
+    <p class="section-title">Juges arbitres jeunes</p>
+    <div class="people-grid">${cartes}</div>
+
+    <footer><p>© 2026-2027 Meylan Handball · Commission d'Arbitrage</p></footer>
+    <div class="bottom-stripe"></div>`;
+  window.scrollTo(0, 0);
+}
+
+function voir(i){ if (LISTE[i]) show(LISTE[i]); }
+
+function show(compte){
+  const nom = compte.arbitre;
+  const mes = suivisDe(nom).sort((a,b) => new Date(b.date) - new Date(a.date));
+  const total = mes.reduce((t,s) => t + montant(s.rencontre), 0);
+  const counts = {}; mes.forEach(s => { const d=dominant(s.evaluations); if(d) counts[d]=(counts[d]||0)+1; });
+  const dom = Object.keys(counts).sort((a,b) => counts[b]-counts[a])[0] || '';
+  const prenom = nom.split(' ')[0];
+
+  const rows = mes.map(s => {
+    const d = new Date(s.date), dm = dominant(s.evaluations);
+    const coarbitre = [s.ja1, s.ja2].filter(x => x && x !== nom).join(', ');
+    const crit = CRITERES.map(c => { const v = (s.evaluations || {})[c] || '';
+      return `<div class="crit"><span>${c}</span><span class="tag ${tagCls(v)}">${v || 'Non renseigné'}</span></div>`; }).join('');
+    return `<div class="row" onclick="this.classList.toggle('open')">
+      <div class="sum">
+        <div class="date"><strong>${String(d.getDate()).padStart(2,'0')} ${MOIS[d.getMonth()]}</strong>${d.getFullYear()}</div>
+        <div><div class="rencontre">${esc(s.rencontre)}</div>
+          <div class="meta">${coarbitre ? 'Avec ' + esc(coarbitre) + ' · ' : ''}Accompagnateur : ${esc(s.accompagnateur)}</div></div>
+        <div class="dom ${txtCls(dm)}">${SHORT[dm] || '—'}</div>
+        <div class="arrow">▾</div>
+      </div>
+      <div class="detail" onclick="event.stopPropagation()">
+        <div class="d-title">Évaluation par critère</div>${crit}
+        <div class="d-title">Points à travailler</div>
+        <p class="comment">${s.points ? esc(s.points) : 'Aucun commentaire renseigné.'}</p>
+        <div class="d-title">Bon d'achat</div>
+        <p class="comment" style="font-style:normal">${euros(montant(s.rencontre))}</p>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('app').innerHTML = `
+    <div class="admin-bar"><button onclick="showAdmin()">← Tous les arbitres</button><span>Vue administrateur · ${esc(nom)}</span></div>
+    <section class="app-hero">
+      <p class="hero-label">Espace de ${esc(nom)} · Saison 26-27</p>
+      <h2>Espace de <span>${esc(prenom)}</span></h2>
+      <p class="hero-sub">Tu vois cet espace tel que l'arbitre le voit.</p>
+    </section>
+
+    <p class="section-title">Profil</p>
+    <div class="profile-zone">
+      <div class="person lead">
+        <div class="person-photo">${photoHtml(compte)}</div>
+        <div class="person-info">
+          <div class="person-name">${nomAffiche(nom)}</div>
+          <div class="person-grade">${esc(compte.grade || 'Juge Arbitre Jeune')}</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${mes.length}</b><small>Matchs suivis</small></div>
+        <div class="stat"><b class="${txtCls(dom)}">${SHORT[dom] || '—'}</b><small>Note dominante</small></div>
+        <div class="stat"><b style="color:var(--accent)">${euros(total)}</b><small>Bons d'achat cumulés</small></div>
+      </div>
+    </div>
+
+    <p class="section-title">Suivis</p>
+    <div class="suivis">
+      ${rows || '<div class="empty">Aucun suivi enregistré pour le moment.</div>'}
+    </div>
+
+    <footer><p>© 2026-2027 Meylan Handball · Commission d'Arbitrage</p></footer>
+    <div class="bottom-stripe"></div>`;
+  window.scrollTo(0, 0);
+}
+
+chargerDonnees().then(showAdmin).catch(() => {
+  $('app').innerHTML = '<div class="empty">Impossible de charger les suivis. Réessaie plus tard.</div>';
+});
+</script>
+</body>
+</html>
