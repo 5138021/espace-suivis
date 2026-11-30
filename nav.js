@@ -17,7 +17,7 @@
 
   const LIENS = [
     { label: "Accueil",       href: "index.html" },
-    { label: "Fiches d'aide", href: "ressources.html" },
+    { label: "Suivis 26-27",  href: "suivis-26-27.html" },
     { label: "Commission",    href: "commission-arbitrage.html" }
   ];
 
