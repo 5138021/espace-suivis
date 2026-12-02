@@ -267,9 +267,6 @@ function rendre(){
   const nbM = nb('M'), nbF = nb('F'), nbX = nb('X');
   const genreBtns = [['', 'Tous']].concat(GENRES.filter(g => cats.some(c => genreDe(c) === g[0])).map(g => [g[0], g[1]]))
     .map(([code, nom]) => `<button class="chip${GENRE === code ? ' on' : ''}" onclick="changerGenre('${code}')">${nom}</button>`).join('');
-  const chips = ['<button class="chip' + (FILTRE ? '' : ' on') + '" onclick="filtrer(\'\')">Toutes</button>']
-    .concat(cats.filter(c => !GENRE || genreDe(c) === GENRE)
-      .map(c => `<button class="chip${FILTRE === c ? ' on' : ''}" onclick="filtrer('${esc(c)}')">${esc(c)}</button>`)).join('');
   const alerte = sans.length
     ? `<div class="none"><b>${plur(sans.length, 'arbitre')} sans catégorie connue</b> (aucun suivi enregistré) : ${sans.map(a => esc(a.arbitre)).join(', ')}.</div>`
     : '';
@@ -294,7 +291,6 @@ function rendre(){
       <button class="tab${VUE === 'categories' ? ' on' : ''}" onclick="changerVue('categories')">Par catégorie</button>
       <button class="tab${VUE === 'tableau' ? ' on' : ''}" onclick="changerVue('tableau')">Tableau croisé</button>
       <span class="sep"></span>${genreBtns}
-      <span class="sep"></span>${chips}
     </div>
 
     ${VUE === 'categories' ? vueCategories() : vueTableau()}
