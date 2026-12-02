@@ -206,7 +206,7 @@ function catsVisibles(){
     .sort((a, b) => ordre(genreDe(a)) - ordre(genreDe(b)) || a.localeCompare(b, 'fr', { numeric: true }));
 }
 function groupes(cats){
-  return GENRES.map(([code, nom]) => ({ code, nom: code === '?' ? 'Sans genre indiqué' : nom, cats: cats.filter(c => genreDe(c) === code) }))
+  return GENRES.map(([code, nom]) => ({ code, nom: code === '?' ? 'Mixte' : nom, cats: cats.filter(c => genreDe(c) === code) }))
     .filter(g => g.cats.length);
 }
 
