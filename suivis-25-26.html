@@ -1,0 +1,2386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Historique des suivis — Meylan HB 26-27</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rouge:  #E8001D;
+    --noir:   #0D0D0D;
+    --blanc:  #F5F2EC;
+    --gris:   #1A1A1A;
+    --gris-mid:#2E2E2E;
+    --accent: #FFD100;
+    --muted:  #9A9A9A;
+    --bleu:   #4A9FFF;
+    --ins:    #e53935;
+    --opt:    #fb8c00;
+    --cor:    #43a047;
+    --tres:   #4A9FFF;
+    --border: #1E1E1E;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--noir);
+    color: var(--blanc);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .top-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--rouge) 0%, var(--accent) 50%, var(--rouge) 100%);
+  }
+
+  header {
+    padding: 2.5rem 3rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .logo-badge { width:75px; height:75px; border-radius:4px; flex-shrink:0; }
+
+  .header-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--blanc);
+    line-height: 1;
+  }
+
+  .header-text p {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  nav.subnav {
+    padding: 0 3rem;
+    border-bottom: 1px solid #222;
+    display: flex;
+  }
+
+  .subnav a {
+    padding: 0.9rem 1.4rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .subnav a.active, .subnav a:hover {
+    color: var(--blanc);
+    border-bottom-color: var(--bleu);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 4rem 3rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: 'SUIVIS';
+    position: absolute;
+    right: -1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12rem;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    letter-spacing: 4px;
+    white-space: nowrap;
+  }
+
+  .hero-label {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--bleu);
+    margin-bottom: 1rem;
+  }
+
+  .hero h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    letter-spacing: 4px;
+    line-height: 1;
+  }
+
+  .hero h2 span { color: var(--bleu); }
+
+  .hero-sub {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    padding: 0 3rem 2rem;
+    display: flex;
+    gap: 1px;
+    background: #1a1a1a;
+    border-top: 1px solid #1a1a1a;
+    border-bottom: 1px solid #1a1a1a;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat-item {
+    flex: 1;
+    background: var(--gris);
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--blanc);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* FILTERS */
+  .filters {
+    padding: 0 3rem 1.5rem;
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 0.4rem;
+  }
+
+  .filter-btn {
+    background: none;
+    border: 1px solid #2a2a2a;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--bleu);
+    color: var(--bleu);
+    background: rgba(74,159,255,0.06);
+  }
+
+  .filter-btn.active { font-weight: 600; }
+
+  .search-wrap {
+    margin-left: auto;
+    position: relative;
+  }
+
+  .search-wrap input {
+    background: var(--gris);
+    border: 1px solid #2a2a2a;
+    border-radius: 2px;
+    padding: 7px 14px 7px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    color: var(--blanc);
+    outline: none;
+    width: 200px;
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input:focus { border-color: var(--bleu); }
+  .search-wrap input::placeholder { color: #444; }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #444;
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    padding: 0 3rem 1rem;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid #222;
+    margin-bottom: 0;
+  }
+
+  /* SUIVIS LIST */
+  .suivis-container {
+    padding: 0 3rem 3rem;
+  }
+
+  .suivis-count {
+    padding: 0.8rem 0;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #555;
+    border-bottom: 1px solid #1a1a1a;
+    margin-bottom: 0;
+  }
+
+  .suivis-count span { color: var(--bleu); }
+
+  /* SUIVI ROW */
+  .suivi-row {
+    border-bottom: 1px solid #181818;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .suivi-row:hover { background: #131313; }
+
+  .suivi-summary {
+    padding: 1.2rem 0;
+    display: grid;
+    grid-template-columns: 60px 1fr 160px 120px 80px 40px;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .suivi-date {
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .suivi-date strong {
+    display: block;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--blanc);
+    letter-spacing: 1px;
+    font-weight: 400;
+  }
+
+  .suivi-main { min-width: 0; }
+
+  .suivi-arbitres {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--blanc);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .suivi-rencontre {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .suivi-accompagnateur {
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .suivi-accompagnateur strong {
+    display: block;
+    font-size: 0.58rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #444;
+    font-weight: 400;
+    margin-bottom: 2px;
+  }
+
+  /* SCORE BADGE */
+  .score-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .score-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 0.56rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .score-ins  { color: var(--ins); }
+  .score-opt  { color: var(--opt); }
+  .score-cor  { color: var(--cor); }
+  .score-tres { color: var(--tres); }
+
+  .expand-arrow {
+    color: #333;
+    font-size: 1rem;
+    transition: transform 0.2s, color 0.2s;
+    text-align: center;
+  }
+
+  .suivi-row.open .expand-arrow { transform: rotate(180deg); color: var(--bleu); }
+
+  /* DETAIL PANEL */
+  .suivi-detail {
+    display: none;
+    background: #0e0e0e;
+    border-top: 1px solid #1a1a1a;
+    padding: 1.5rem 0 2rem;
+  }
+
+  .suivi-row.open .suivi-detail { display: block; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: #1a1a1a;
+    border: 1px solid #1a1a1a;
+    margin-bottom: 1.2rem;
+  }
+
+  .detail-section {
+    background: #111;
+    padding: 1rem 1.2rem;
+  }
+
+  .detail-section-title {
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 0.8rem;
+  }
+
+  /* EVAL MINI TABLE */
+  .eval-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .eval-mini-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .eval-mini-critere {
+    font-size: 0.7rem;
+    color: #888;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eval-mini-val {
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .val-ins  { background: rgba(229,57,53,0.12);  color: var(--ins);  border: 1px solid rgba(229,57,53,0.25);  }
+  .val-opt  { background: rgba(251,140,0,0.12);  color: var(--opt);  border: 1px solid rgba(251,140,0,0.25);  }
+  .val-cor  { background: rgba(67,160,71,0.12);  color: var(--cor);  border: 1px solid rgba(67,160,71,0.25);  }
+  .val-tres { background: rgba(74,159,255,0.12); color: var(--tres); border: 1px solid rgba(74,159,255,0.25); }
+  .val-nr   { background: rgba(100,100,100,0.1); color: #555; border: 1px solid #2a2a2a; }
+
+  /* POINTS */
+  .points-text {
+    font-size: 0.74rem;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .points-empty {
+    font-size: 0.7rem;
+    color: #333;
+    font-style: italic;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    padding: 4rem 0;
+    text-align: center;
+  }
+
+  .empty-state p {
+    font-size: 0.78rem;
+    color: #444;
+    letter-spacing: 1px;
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 3rem;
+    padding: 1.5rem 3rem;
+    border-top: 1px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  footer p { font-size: 0.68rem; color: var(--muted); letter-spacing: 1px; }
+  footer a { font-size: 0.68rem; color: var(--muted); text-decoration: none; letter-spacing: 1px; transition: color 0.2s; }
+  footer a:hover { color: var(--rouge); }
+
+  .bottom-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--rouge) 0%, var(--accent) 50%, var(--rouge) 100%);
+  }
+
+  @media (max-width: 768px) {
+    header, nav.subnav, .hero, .filters, .section-label, .suivis-container, footer { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .stats-bar { padding-left: 0; padding-right: 0; flex-wrap: wrap; }
+    .hero::before { display: none; }
+    .suivi-summary { grid-template-columns: 50px 1fr 100px 36px; }
+    .suivi-accompagnateur, .score-badge { display: none; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .search-wrap input { width: 140px; }
+    .export-btn { font-size: 0.65rem; }
+  }
+
+  /* EXPORT BUTTON */
+  .export-area {
+    padding: 0 3rem 2rem;
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid #1a1a1a;
+    margin-bottom: 0;
+  }
+
+  .export-label {
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .export-btn {
+    background: none;
+    border: 1px solid rgba(232,0,29,0.4);
+    color: var(--rouge);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .export-btn:hover {
+    background: rgba(232,0,29,0.08);
+    border-color: var(--rouge);
+  }
+
+  .export-btn.all {
+    border-color: rgba(74,159,255,0.4);
+    color: var(--bleu);
+  }
+
+  .export-btn.all:hover {
+    background: rgba(74,159,255,0.08);
+    border-color: var(--bleu);
+  }
+
+  .export-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ARBITRE PILLS */
+  .arbitre-pills {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .arbitre-pill {
+    background: none;
+    border: 1px solid #2a2a2a;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    padding: 5px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .arbitre-pill:hover {
+    border-color: var(--rouge);
+    color: var(--rouge);
+    background: rgba(232,0,29,0.06);
+  }
+</style>
+</head>
+<body>
+
+<script src="nav.js"></script>
+
+<main>
+
+  <section class="hero">
+    <p class="hero-label">Saison 2025-2026</p>
+    <h2>Bilan des suivis <span>2025-2026</span></h2>
+    <p class="hero-sub">Ensemble des évaluations pédagogiques enregistrées sur la saison 2025-2026. Cliquez sur un suivi pour consulter le détail.</p>
+  </section>
+
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-item">
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-label">Suivis enregistrés</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="stat-arbitres">—</div>
+      <div class="stat-label">Arbitres suivis</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="stat-mois">—</div>
+      <div class="stat-label">Ce mois-ci</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="stat-score" style="color:var(--cor)">—</div>
+      <div class="stat-label">Note dominante</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <span class="filter-label">Filtrer :</span>
+    <button class="filter-btn active" onclick="setFilter('tous', this)">Tous</button>
+    <button class="filter-btn" onclick="setFilter('tres', this)">Très correct</button>
+    <button class="filter-btn" onclick="setFilter('cor', this)">Correct</button>
+    <button class="filter-btn" onclick="setFilter('opt', this)">À optimiser</button>
+    <button class="filter-btn" onclick="setFilter('ins', this)">Insuffisant</button>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Rechercher un arbitre…" oninput="renderList()" />
+    </div>
+  </div>
+
+  <div class="export-area" id="exportArea">
+    <span class="export-label">Export PDF :</span>
+    <button class="export-btn all" onclick="exportTousBilans()">⬇ Tous les bilans</button>
+    <div class="arbitre-pills" id="arbitrePills"></div>
+  </div>
+
+  <p class="section-label">Évaluations enregistrées</p>
+
+  <div class="suivis-container">
+    <div class="suivis-count" id="suivisCount"></div>
+    <div id="suivisList"></div>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2026-2027 Meylan Handball · Commission d'Arbitrage</p>
+  <a href="index.html">← Retour à l'accueil</a>
+</footer>
+
+<div class="bottom-stripe"></div>
+
+<script>
+
+// ─────────────────────────────────────────────────────
+// DONNÉES — ajouter/modifier les suivis ici
+// ─────────────────────────────────────────────────────
+
+const CRITERES = [
+  "Comprend le jeu",
+  "Appréciation des duels",
+  "Sanctions sportives",
+  "Sanctions disciplinaires",
+  "Placement et déplacement",
+  "Gestes / sifflet",
+  "Personnalité",
+  "Marcher / dribble",
+  "Empiètement",
+  "Jeu passif",
+  "Autres règles",
+  "Impression générale",
+  "Communication entre arbitres"
+];
+
+// Valeurs possibles : "Insuffisant" | "À optimiser" | "Correct" | "Très correct" | ""
+const SUIVIS = [
+//  {
+//    id: 1,
+//    date: "2025-10-05",
+//    ja1: "Lucas Martin",
+//    ja2: "Théo Bonnet",
+//    accompagnateur: "Julien Perret",
+//    rencontre: "MHB U13 — GF38 U13",
+//    evaluations: {
+//      "Comprend le jeu":              "Correct",
+//      "Appréciation des duels":       "Correct",
+//      "Sanctions sportives":          "À optimiser",
+//      "Sanctions disciplinaires":     "Insuffisant",
+//      "Placement et déplacement":     "À optimiser",
+//      "Gestes / sifflet":             "Correct",
+//      "Personnalité":                 "Très correct",
+//      "Marcher / dribble":            "Correct",
+//      "Empiètement":                  "Correct",
+//      "Jeu passif":                   "À optimiser",
+//      "Autres règles":                "Correct",
+//      "Impression générale":          "Correct",
+//      "Communication entre arbitres": "Très correct"
+//    },
+//    points: "Bonne première expérience en binôme. Le placement doit être amélioré : Lucas a tendance à rester trop statique en attaque. La gestion du jeu passif est à retravailler lors des prochains entraînements. Theо montre une très bonne personnalité, continue ainsi."
+//  },
+
+  {
+    id: 43,
+    date: "2026-05-25",
+    ja1: "Marie Dal Zotto",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "Hand'Adapté Beaurepaire / St Donat 1",
+    evaluations: {
+      "Comprend le jeu":              "Insuffisant",
+      "Appréciation des duels":       "À optimiser",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "Insuffisant",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "À optimiser",
+      "Empiètement":                  "À optimiser",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "À optimiser",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 42,
+    date: "2026-05-25",
+    ja1: "Enzo Achour",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "Hand'Adapté St Donat 1 / St Donat 2",
+    evaluations: {
+      "Comprend le jeu":              "À optimiser",
+      "Appréciation des duels":       "Insuffisant",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Insuffisant",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "À optimiser",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "À optimiser",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 41,
+    date: "2026-05-10",
+    ja1: "Lilian Faubet",
+    ja2: "Max Cattie Paoletti",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-15G2 MHB / St Marcellin",
+    evaluations: {
+      "Comprend le jeu":              "À optimiser",
+      "Appréciation des duels":       "À optimiser",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Insuffisant",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "À optimiser",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "À optimiser",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 40,
+    date: "2026-05-09",
+    ja1: "Kylian Tour",
+    ja2: "Augustin Mavraganis",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-15F2 MHB / Bièvre",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 39,
+    date: "2026-04-25",
+    ja1: "Tim Tour",
+    ja2: "Eden Maujean",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11F1 MHB / Bièvre",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "À optimiser",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "À optimiser",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 38,
+    date: "2026-04-25",
+    ja1: "Elena Lucatelli",
+    ja2: "Ilona Tour",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G1 MHB / Bourgoin Jallieu",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 37,
+    date: "2026-03-22",
+    ja1: "Tim Tour",
+    ja2: "Eden Maujean",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13F2 MHB / St Pierre Chamoux",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 36,
+    date: "2026-03-22",
+    ja1: "Elias Mercadie",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11G1 MHB / HBC2E",
+    evaluations: {
+      "Comprend le jeu":              "À optimiser",
+      "Appréciation des duels":       "À optimiser",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "Insuffisant",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "À optimiser",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+
+  {
+    id: 35,
+    date: "2026-03-07",
+    ja1: "Maxime Cournede",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11F1 MHB / Beaurepaire",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+
+  {
+    id: 34,
+    date: "2026-02-28",
+    ja1: "Max Cattie Paoletti",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-15F1 MHB / USSE",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "Insuffisant",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+
+  {
+    id: 33,
+    date: "2026-02-28",
+    ja1: "Ilona Tour",
+    ja2: "Elena Lucatelli",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13F1 MHB / St Etienne",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 32,
+    date: "2026-01-31",
+    ja1: "Lucas Mignot",
+    ja2: "Aymeric Cattie Paoletti",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G2 MHB / Fontaine",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Insuffisant",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "À optimiser",
+      "Autres règles":                "À optimiser",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 31,
+    date: "2026-01-18",
+    ja1: "Eden Maujean",
+    ja2: "Maxime Cournede",
+    accompagnateur: "Xavier Fini",
+    rencontre: "EDH MHB / Uriage",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 30,
+    date: "2026-01-18",
+    ja1: "Kylian Tour",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11G1 MHB / Seyssinet",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+
+  {
+    id: 29,
+    date: "2026-01-18",
+    ja1: "Tim Tour",
+    ja2: "Kyliann Hequette",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11F1 MHB / Porte Isère",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "À optimiser",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 28,
+    date: "2026-01-17",
+    ja1: "Max Cattie Paoletti",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-15G2 MHB / USSE",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+
+  {
+    id: 27,
+    date: "2026-01-10",
+    ja1: "Kylian Tour",
+    ja2: "Augustin Mavraganis",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G2 MHB / Albertville Ugine",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "",
+      "Jeu passif":                   "Correct",
+      "Autres règles":                "Correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 26,
+    date: "2025-12-13",
+    ja1: "Kylian Tour",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11G1 MHB / Domène",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 25,
+    date: "2025-12-13",
+    ja1: "Eden Maujean",
+    ja2: "Maxime Cournede",
+    accompagnateur: "Xavier Fini",
+    rencontre: "EDH MHB / Theys-Crolles",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 24,
+    date: "2025-12-13",
+    ja1: "Aymeric Cattie Paoletti",
+    ja2: "Lucas Mignot",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11F1 MHB / Voiron-Crolles",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Correct",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "À optimiser",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 23,
+    date: "2025-12-06",
+    ja1: "Max Cattie Paoletti",
+    ja2: "Augustin Mavraganis",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G1 MHB / USSE",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 22,
+    date: "2025-12-06",
+    ja1: "Elias Mercadie",
+    ja2: "Elena Lucatelli",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G2 MHB / Seyssinet",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 21,
+    date: "2025-11-30",
+    ja1: "Maelan Corre",
+    ja2: "Axel Laboure",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-18G2 MHB / Pont-de-Claix",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Très correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 20,
+    date: "2025-11-30",
+    ja1: "Kylian Tour",
+    ja2: "Augustin Mavraganis",
+    accompagnateur: "Patrick Cheneviere",
+    rencontre: "-13F1 MHB / La Rochette",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "À optimiser",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 19,
+    date: "2025-11-30",
+    ja1: "Aymeric Cattie Paoletti",
+    ja2: "Lucas Mignot",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11F1 MHB / Voiron",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "À optimiser",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 18,
+    date: "2025-11-29",
+    ja1: "Max Cattie Paoletti",
+    ja2: "Lilian Faubet",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-15G1 MHB / Voiron",
+    evaluations: {
+      "Comprend le jeu":              "À optimiser",
+      "Appréciation des duels":       "À optimiser",
+      "Sanctions sportives":          "Insuffisant",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Insuffisant",
+      "Personnalité":                 "Insuffisant",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "À optimiser",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 17,
+    date: "2025-11-29",
+    ja1: "Nathan Coynet",
+    ja2: "Tim Tour",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11G1 MHB / Theys",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 16,
+    date: "2025-11-15",
+    ja1: "Augustin Mavraganis",
+    ja2: "Kylian Tour",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G1 MHB / Voiron",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "Très correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "À optimiser",
+      "Empiètement":                  "Correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 15,
+    date: "2025-11-15",
+    ja1: "Elias Mercadie",
+    ja2: "Maxime Cournede",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11F1 MHB / Crolles",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "À optimiser",
+      "Empiètement":                  "Correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 14,
+    date: "2025-11-15",
+    ja1: "Elena Lucatelli",
+    ja2: "Ilona Tour",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13F1 MHB / Voiron",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 13,
+    date: "2025-10-18",
+    ja1: "Max Cattie Paoletti",
+    ja2: "Lilian Faubet",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-15F1 MHB / Montmélian",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 12,
+    date: "2025-10-18",
+    ja1: "Ilona Tour",
+    ja2: "Elena Lucatelli",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13F1 MHB / Crolles",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Très correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 11,
+    date: "2025-10-12",
+    ja1: "Ilona Tour",
+    ja2: "Elena Lucatelli",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13F1 MHB / HBC2E",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 10,
+    date: "2025-10-12",
+    ja1: "Enzo Achour",
+    ja2: "Maxime Cournede",
+    accompagnateur: "Xavier Fini",
+    rencontre: "EDH MHB / Seyssinet-Uriage",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 9,
+    date: "2025-10-12",
+    ja1: "Eden Maujean",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "EDH MHB / Seyssinet-Uriage",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Très correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+
+  {
+    id: 8,
+    date: "2025-10-12",
+    ja1: "Maxime Cournede",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "EDH MHB / Seyssinet-Uriage",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+
+  {
+    id: 7,
+    date: "2025-10-11",
+    ja1: "Maelan Corre",
+    ja2: "Axel Laboure",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-18G2 MHB / Crolles",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Très correct",
+      "Placement et déplacement":     "Très correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Très correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  }, 
+
+  {
+    id: 6,
+    date: "2025-10-05",
+    ja1: "Nathan Buracchini",
+    ja2: "Kylian Tour",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-15G1 MHB / Saint Egreve",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Correct",
+      "Sanctions sportives":          "Insuffisant",
+      "Sanctions disciplinaires":     "Insuffisant",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "À optimiser",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "Correct"
+    },
+    points: ""
+  }, 
+  
+  {
+    id: 5,
+    date: "2025-10-05",
+    ja1: "Elias Mercadie",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-11G1 MHB / GSMH",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Correct",
+      "Placement et déplacement":     "Très correct",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Insuffisant",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+  
+  {
+    id: 4,
+    date: "2025-10-04",
+    ja1: "Kylian Tour",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G1 MHB / Uriage",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+  
+  {
+    id: 3,
+    date: "2025-09-27",
+    ja1: "Augustin Mavraganis",
+    ja2: "",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G1 MHB / Seyssinet",
+    evaluations: {
+      "Comprend le jeu":              "Correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Très correct",
+      "Sanctions disciplinaires":     "Insuffisant",
+      "Placement et déplacement":     "Correct",
+      "Gestes / sifflet":             "Très correct",
+      "Personnalité":                 "À optimiser",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": ""
+    },
+    points: ""
+  }, 
+  
+  {
+    id: 2,
+    date: "2025-09-20",
+    ja1: "Max Cattie Paoletti",
+    ja2: "Lilian Faubet",
+    accompagnateur: "Igor Mercadie",
+    rencontre: "-15F1 MHB / ASS Albertville Ugine",
+    evaluations: {
+      "Comprend le jeu":              "À optimiser",
+      "Appréciation des duels":       "À optimiser",
+      "Sanctions sportives":          "À optimiser",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "À optimiser",
+      "Personnalité":                 "À optimiser",
+      "Marcher / dribble":            "À optimiser",
+      "Empiètement":                  "À optimiser",
+      "Jeu passif":                   "À optimiser",
+      "Autres règles":                "À optimiser",
+      "Impression générale":          "À optimiser",
+      "Communication entre arbitres": "À optimiser"
+    },
+    points: ""
+  }, 
+  
+  {
+    id: 1,
+    date: "2025-09-13",
+    ja1: "Augustin Mavraganis",
+    ja2: "Kylian Tour",
+    accompagnateur: "Xavier Fini",
+    rencontre: "-13G1 MHB / Crolles",
+    evaluations: {
+      "Comprend le jeu":              "Très correct",
+      "Appréciation des duels":       "Très correct",
+      "Sanctions sportives":          "Correct",
+      "Sanctions disciplinaires":     "À optimiser",
+      "Placement et déplacement":     "À optimiser",
+      "Gestes / sifflet":             "Correct",
+      "Personnalité":                 "Très correct",
+      "Marcher / dribble":            "Très correct",
+      "Empiètement":                  "Très correct",
+      "Jeu passif":                   "Très correct",
+      "Autres règles":                "Très correct",
+      "Impression générale":          "Correct",
+      "Communication entre arbitres": "Très correct"
+    },
+    points: ""
+  },
+  
+  
+];
+
+
+// ─────────────────────────────────────────────────────
+// LOGIQUE
+// ─────────────────────────────────────────────────────
+
+let currentFilter = 'tous';
+
+function getScoreClass(val) {
+  if (!val) return 'val-nr';
+  if (val === 'Insuffisant')   return 'val-ins';
+  if (val === 'À optimiser')   return 'val-opt';
+  if (val === 'Correct')       return 'val-cor';
+  if (val === 'Très correct')  return 'val-tres';
+  return 'val-nr';
+}
+
+function getScoreColorClass(val) {
+  if (!val) return '';
+  if (val === 'Insuffisant')   return 'score-ins';
+  if (val === 'À optimiser')   return 'score-opt';
+  if (val === 'Correct')       return 'score-cor';
+  if (val === 'Très correct')  return 'score-tres';
+  return '';
+}
+
+function dominantNote(evals) {
+  const counts = { 'Insuffisant':0, 'À optimiser':0, 'Correct':0, 'Très correct':0 };
+  Object.values(evals).forEach(v => { if(counts[v] !== undefined) counts[v]++; });
+  let max = 0; let dom = '';
+  Object.entries(counts).forEach(([k,v]) => { if(v > max){ max=v; dom=k; } });
+  return dom;
+}
+
+function dominantShort(dom) {
+  if (dom === 'Insuffisant')  return 'Insuf.';
+  if (dom === 'À optimiser') return 'Optim.';
+  if (dom === 'Correct')     return 'Correct';
+  if (dom === 'Très correct') return 'Très Cor.';
+  return '—';
+}
+
+function filterKey(suivi) {
+  const dom = dominantNote(suivi.evaluations);
+  if (dom === 'Insuffisant')  return 'ins';
+  if (dom === 'À optimiser') return 'opt';
+  if (dom === 'Correct')     return 'cor';
+  if (dom === 'Très correct') return 'tres';
+  return 'cor';
+}
+
+function formatDate(str) {
+  const d = new Date(str);
+  const j = d.getDate().toString().padStart(2,'0');
+  const m = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'][d.getMonth()];
+  return { day: j, month: m, year: d.getFullYear() };
+}
+
+function computeStats() {
+  const total = SUIVIS.length;
+  const arbitresSet = new Set();
+  SUIVIS.forEach(s => { arbitresSet.add(s.ja1); if(s.ja2) arbitresSet.add(s.ja2); });
+  const now = new Date();
+  const mois = SUIVIS.filter(s => {
+    const d = new Date(s.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+  const domCounts = { 'Insuffisant':0,'À optimiser':0,'Correct':0,'Très correct':0 };
+  SUIVIS.forEach(s => { const d = dominantNote(s.evaluations); if(domCounts[d]!==undefined) domCounts[d]++; });
+  let maxC=0; let globalDom='';
+  Object.entries(domCounts).forEach(([k,v])=>{ if(v>maxC){ maxC=v; globalDom=k; }});
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-arbitres').textContent = arbitresSet.size;
+  document.getElementById('stat-mois').textContent = mois;
+  const sc = document.getElementById('stat-score');
+  sc.textContent = dominantShort(globalDom);
+  sc.className = 'stat-value ' + getScoreColorClass(globalDom);
+}
+
+function renderList() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const list = document.getElementById('suivisList');
+  const countEl = document.getElementById('suivisCount');
+
+  const filtered = SUIVIS.filter(s => {
+    const matchFilter = currentFilter === 'tous' || filterKey(s) === currentFilter;
+    const matchSearch = !search ||
+      s.ja1.toLowerCase().includes(search) ||
+      s.ja2.toLowerCase().includes(search) ||
+      s.rencontre.toLowerCase().includes(search) ||
+      s.accompagnateur.toLowerCase().includes(search);
+    return matchFilter && matchSearch;
+  }).sort((a,b) => new Date(b.date) - new Date(a.date));
+
+  countEl.innerHTML = `<span>${filtered.length}</span> suivi${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''}`;
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><p>Aucun suivi ne correspond à votre recherche.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(s => {
+    const dom = dominantNote(s.evaluations);
+    const domShort = dominantShort(dom);
+    const colorCls = getScoreColorClass(dom);
+    const dt = formatDate(s.date);
+    const jaLabel = s.ja2 ? `${s.ja1} &amp; ${s.ja2}` : s.ja1;
+
+    const evalRows = CRITERES.map(c => {
+      const val = s.evaluations[c] || '';
+      const cls = getScoreClass(val);
+      const label = val || 'Non renseigné';
+      return `<div class="eval-mini-row">
+        <span class="eval-mini-critere">${c}</span>
+        <span class="eval-mini-val ${cls}">${label}</span>
+      </div>`;
+    }).join('');
+
+    return `
+    <div class="suivi-row" onclick="toggleRow(this)">
+      <div class="suivi-summary">
+        <div class="suivi-date">
+          <strong>${dt.day} ${dt.month}</strong>
+          ${dt.year}
+        </div>
+        <div class="suivi-main">
+          <div class="suivi-arbitres">${jaLabel}</div>
+          <div class="suivi-rencontre">${s.rencontre}</div>
+        </div>
+        <div class="suivi-accompagnateur">
+          <strong>Accompagnateur</strong>
+          ${s.accompagnateur}
+        </div>
+        <div class="score-badge">
+          <div class="score-val ${colorCls}">${domShort}</div>
+          <div class="score-label">Dominant</div>
+        </div>
+        <div class="expand-arrow">▾</div>
+      </div>
+      <div class="suivi-detail">
+        <div class="detail-grid">
+          <div class="detail-section">
+            <div class="detail-section-title">Évaluation par critère</div>
+            <div class="eval-mini">${evalRows}</div>
+          </div>
+          <div class="detail-section">
+            <div class="detail-section-title">Points à travailler</div>
+            ${s.points
+              ? `<p class="points-text">${s.points}</p>`
+              : `<p class="points-empty">Aucun commentaire renseigné.</p>`
+            }
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleRow(el) {
+  el.classList.toggle('open');
+}
+
+function setFilter(key, btn) {
+  currentFilter = key;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+// INIT
+computeStats();
+renderList();
+renderArbitrePills();
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+
+  // ─────────────────────────────────────────────────────
+// PDF EXPORT — STYLE SITE MEYLAN HB
+// ─────────────────────────────────────────────────────
+
+const NOTE_COLORS = {
+  'Insuffisant':  { r:229, g:57,  b:53  },
+  'À optimiser':  { r:251, g:140, b:0   },
+  'Correct':      { r:67,  g:160, b:71  },
+  'Très correct': { r:74,  g:159, b:255 },
+  '':             { r:60,  g:60,  b:60  }
+};
+
+const NOTE_SHORT = {
+  'Insuffisant':  'INSUF.',
+  'À optimiser':  'OPTIM.',
+  'Correct':      'CORRECT',
+  'Très correct': 'TRÈS COR.',
+  '':             'N/R'
+};
+
+// Palette site
+const C = {
+  noir:    [13,  13,  13 ],
+  gris1:   [18,  18,  18 ],
+  gris2:   [26,  26,  26 ],
+  gris3:   [38,  38,  38 ],
+  border:  [30,  30,  30 ],
+  blanc:   [245, 242, 236],
+  muted:   [120, 120, 120],
+  muted2:  [80,  80,  80 ],
+  rouge:   [232, 0,   29 ],
+  accent:  [255, 209, 0  ],
+  bleu:    [74,  159, 255],
+  ins:     [229, 57,  53 ],
+  opt:     [251, 140, 0  ],
+  cor:     [67,  160, 71 ],
+  tres:    [74,  159, 255],
+};
+
+function getArbitres() {
+  const set = new Set();
+  SUIVIS.forEach(s => { set.add(s.ja1); if(s.ja2) set.add(s.ja2); });
+  return [...set].sort();
+}
+
+function renderArbitrePills() {
+  const container = document.getElementById('arbitrePills');
+  container.innerHTML = getArbitres().map(a =>
+    `<button class="arbitre-pill" onclick="exportBilanArbitre('${a.replace(/'/g,"\\'")}')">⬇ ${a}</button>`
+  ).join('');
+}
+
+function getSuivisForArbitre(nom) {
+  return SUIVIS.filter(s => s.ja1 === nom || s.ja2 === nom)
+               .sort((a,b) => new Date(a.date) - new Date(b.date));
+}
+
+function buildBilanPDF(nom) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  const suivis = getSuivisForArbitre(nom);
+  const W = 210, H = 297, mL = 12, mR = 12;
+  const cW = W - mL - mR;
+
+  // ── Helpers ──────────────────────────────────────
+
+  function fill(col)   { doc.setFillColor(...col); }
+  function stroke(col) { doc.setDrawColor(...col); }
+  function text(col)   { doc.setTextColor(...col); }
+
+  function rect(x, y, w, h, clr) {
+    fill(clr); doc.rect(x, y, w, h, 'F');
+  }
+
+  function line(x1, y1, x2, y2, clr, lw=0.15) {
+    stroke(clr); doc.setLineWidth(lw); doc.line(x1, y1, x2, y2);
+  }
+
+  function label(str, x, y, size, col, style='normal') {
+    doc.setFont('helvetica', style);
+    doc.setFontSize(size);
+    text(col);
+    doc.text(str, x, y);
+  }
+
+  // Stripe décorative haut/bas
+  function topStripe() {
+    rect(0, 0, W, 2.5, C.rouge);
+    // gradient simulé : bloc jaune central
+    rect(W/2 - 22, 0, 44, 2.5, C.accent);
+    rect(W/2 - 8, 0, 16, 2.5, C.rouge);
+  }
+
+  function bottomStripe() {
+    rect(0, H - 2.5, W, 2.5, C.rouge);
+    rect(W/2 - 22, H - 2.5, 44, 2.5, C.accent);
+    rect(W/2 - 8, H - 2.5, 16, 2.5, C.rouge);
+  }
+
+  // Numéro de page
+  let pageNum = 0;
+  function addPageNum() {
+    pageNum++;
+    label(`${pageNum}`, W - mR, H - 5, 6, C.muted2, 'normal');
+  }
+
+  function newPage() {
+    addPageNum();
+    bottomStripe();
+    doc.addPage();
+    topStripe();
+    return 10;
+  }
+
+  // Badge note coloré
+  function noteBadge(val, x, y, w=22, h=4) {
+    const nc = NOTE_COLORS[val] || NOTE_COLORS[''];
+    // fond très sombre teinté
+    doc.setFillColor(nc.r * 0.12 + 10, nc.g * 0.12 + 10, nc.b * 0.12 + 10);
+    doc.rect(x, y, w, h, 'F');
+    // bordure gauche colorée
+    doc.setFillColor(nc.r, nc.g, nc.b);
+    doc.rect(x, y, 1.2, h, 'F');
+    // texte
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(5);
+    doc.setTextColor(nc.r, nc.g, nc.b);
+    doc.text(NOTE_SHORT[val] || 'N/R', x + 2.2, y + h - 1);
+  }
+
+  // Section header (bande titre avec trait bleu gauche)
+  function sectionHeader(title, x, y, w, h=6) {
+    rect(x, y, w, h, C.gris1);
+    rect(x, y, 2, h, C.bleu);
+    label(title, x + 5, y + h - 1.8, 6.5, C.bleu, 'bold');
+    return y + h + 1;
+  }
+
+  // ── PAGE 1 ────────────────────────────────────────
+
+  topStripe();
+
+  // Fond header complet
+  rect(0, 2.5, W, 36, C.noir);
+
+  // Barre rouge verticale gauche
+  rect(0, 2.5, 3.5, 36, C.rouge);
+
+  // Titre BILAN INDIVIDUEL
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  text(C.blanc);
+  doc.text('BILAN INDIVIDUEL', mL + 4, 16);
+
+  // Sous-titre
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  text(C.muted);
+  doc.text('MEYLAN HANDBALL  ·  ARBITRAGE  ·  SAISON 25-26', mL + 4, 22);
+
+  // Bande nom arbitre
+  rect(mL + 4, 25, cW - 4, 9, C.rouge);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  text(C.blanc);
+  doc.text(nom.toUpperCase(), mL + 8, 32);
+
+  // Stats droite dans le header
+  const nbSuivis = suivis.length;
+  const allNotes = suivis.flatMap(s => Object.values(s.evaluations).filter(v=>v));
+  const globalCounts = { 'Insuffisant':0,'À optimiser':0,'Correct':0,'Très correct':0 };
+  allNotes.forEach(v => { if(globalCounts[v]!==undefined) globalCounts[v]++; });
+
+  const sx = W - mR - 52;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  text(C.muted);
+  doc.text(`${nbSuivis} suivi${nbSuivis>1?'s':''}`, sx, 13);
+  doc.text(`${allNotes.length} critères évalués`, sx, 18.5);
+  doc.text(`Généré le ${new Date().toLocaleDateString('fr-FR')}`, sx, 24);
+
+  let y = 44;
+
+  // ── RÉCAP GLOBAL ──────────────────────────────────
+
+  y = sectionHeader('RÉCAPITULATIF SAISON', mL, y, cW);
+
+  // 4 blocs stats
+  const noteKeys = ['Insuffisant','À optimiser','Correct','Très correct'];
+  const bW = cW / 4;
+  noteKeys.forEach((k, i) => {
+    const bx = mL + i * bW;
+    const nc = NOTE_COLORS[k];
+    rect(bx, y, bW, 18, C.gris2);
+    // séparateur vertical
+    if(i > 0) rect(bx, y, 0.5, 18, C.border);
+    // trait coloré haut
+    rect(bx + 2, y + 1, bW - 4, 1.5, [nc.r, nc.g, nc.b]);
+    // nombre
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(22);
+    doc.setTextColor(nc.r, nc.g, nc.b);
+    doc.text(String(globalCounts[k]), bx + 4, y + 13);
+    // libellé
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(5.5);
+    text(C.muted);
+    doc.text(k.toUpperCase(), bx + 4, y + 17);
+  });
+
+  y += 22;
+
+  // ── ANALYSE PAR CRITÈRE ───────────────────────────
+
+  y = sectionHeader('ANALYSE PAR CRITÈRE', mL, y, cW);
+
+  const critW2 = (cW - 2) / 2;
+  const rowH = 7.5;
+
+  CRITERES.forEach((crit, i) => {
+    const col = i % 2;
+    if (col === 0 && i > 0) y += rowH;
+    if (y > H - 20) { y = newPage(); y = sectionHeader('ANALYSE PAR CRITÈRE (suite)', mL, y, cW); }
+
+    const cx = col === 0 ? mL : mL + critW2 + 2;
+
+    // Fond alternant
+    const bg = Math.floor(i/2) % 2 === 0 ? C.gris2 : C.gris1;
+    rect(cx, y, critW2, rowH, bg);
+
+    // Trait gauche
+    rect(cx, y, 1.5, rowH, C.border);
+
+    // Nom critère
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    text(C.muted);
+    const critShort = crit.length > 26 ? crit.substring(0,24)+'…' : crit;
+    doc.text(critShort, cx + 3.5, y + rowH - 2);
+
+    // Calcul note dominante + mini bars
+    const critCounts = { 'Insuffisant':0,'À optimiser':0,'Correct':0,'Très correct':0 };
+    suivis.forEach(s => {
+      const v = s.evaluations[crit] || '';
+      if(critCounts[v]!==undefined) critCounts[v]++;
+    });
+    let maxN=0, dominant='';
+    Object.entries(critCounts).forEach(([k,v])=>{ if(v>maxN){maxN=v;dominant=k;} });
+
+    const barTotalW = 30;
+    const barX = cx + critW2 - barTotalW - 2;
+    const barY = y + 2;
+    const barH2 = 2;
+    const total = Object.values(critCounts).reduce((a,b)=>a+b,0) || 1;
+    let bx2 = barX;
+    noteKeys.forEach(k => {
+      const pct = critCounts[k] / total;
+      const bw = pct * barTotalW;
+      if(bw > 0.1) {
+        const nc = NOTE_COLORS[k];
+        doc.setFillColor(nc.r, nc.g, nc.b);
+        doc.rect(bx2, barY, bw, barH2, 'F');
+        bx2 += bw;
+      }
+    });
+
+    // Badge note dominante
+    if(dominant) {
+      const nc = NOTE_COLORS[dominant];
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(5);
+      doc.setTextColor(nc.r, nc.g, nc.b);
+      doc.text(NOTE_SHORT[dominant], barX, y + rowH - 1.5);
+    }
+  });
+
+  y += rowH + 4;
+
+  // ── DÉTAIL DES SUIVIS ─────────────────────────────
+
+  if (y > H - 50) { y = newPage(); }
+  y = sectionHeader('DÉTAIL DES SUIVIS', mL, y, cW);
+
+  suivis.forEach((s, idx) => {
+    // Estimer hauteur
+    const nbPtsLignes = s.points ? Math.ceil(s.points.length / 90) : 0;
+    const hEst = 12 + Math.ceil(CRITERES.length/2) * 5 + (s.points ? 6 + nbPtsLignes*3.5 : 0) + 4;
+    if (y + hEst > H - 15) { y = newPage(); }
+
+    // En-tête suivi
+    rect(mL, y, cW, 10, C.noir);
+    rect(mL, y, 2.5, 10, C.rouge);
+
+    // Numéro
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.setTextColor(...C.gris3);
+    doc.text(String(idx+1).padStart(2,'0'), mL + 4, y + 8);
+
+    // Date
+    const d = new Date(s.date);
+    const dateStr = d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    text(C.blanc);
+    doc.text(dateStr, mL + 17, y + 4.5);
+
+    // Rencontre
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    text(C.muted);
+    const renc = s.rencontre.length > 50 ? s.rencontre.substring(0,48)+'…' : s.rencontre;
+    doc.text(renc, mL + 17, y + 8.5);
+
+    // JA côté droit
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6);
+    text(C.muted2);
+    doc.text(`JA : ${s.accompagnateur}`, mL + cW - 50, y + 4.5);
+    if(s.ja2) {
+      const partenaire = s.ja1 === nom ? s.ja2 : s.ja1;
+      doc.text(`Binôme : ${partenaire}`, mL + cW - 50, y + 8.5);
+    }
+
+    y += 12;
+
+    // Grille évaluations 2 colonnes
+    const evalColW = (cW - 2) / 2;
+    CRITERES.forEach((crit, ci) => {
+      const col2 = ci % 2;
+      const ex = col2 === 0 ? mL : mL + evalColW + 2;
+      const ey = y + Math.floor(ci/2) * 5;
+
+      const val = s.evaluations[crit] || '';
+      const nc = NOTE_COLORS[val] || NOTE_COLORS[''];
+      const bg2 = Math.floor(ci/2) % 2 === 0 ? C.gris1 : C.gris2;
+
+      rect(ex, ey, evalColW, 4.8, bg2);
+
+      // Trait couleur note à gauche
+      doc.setFillColor(nc.r, nc.g, nc.b);
+      doc.rect(ex, ey, 1.5, 4.8, 'F');
+
+      // Critère
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(6);
+      text(C.muted);
+      const cs = crit.length > 26 ? crit.substring(0,24)+'…' : crit;
+      doc.text(cs, ex + 3, ey + 3.4);
+
+      // Badge note
+      const badgeW = 20;
+      const bx3 = ex + evalColW - badgeW - 0.5;
+      doc.setFillColor(nc.r*0.1+12, nc.g*0.1+12, nc.b*0.1+12);
+      doc.rect(bx3, ey + 0.5, badgeW, 3.8, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(4.8);
+      doc.setTextColor(nc.r, nc.g, nc.b);
+      doc.text(NOTE_SHORT[val]||'N/R', bx3 + 1.5, ey + 3.5);
+    });
+
+    y += Math.ceil(CRITERES.length/2) * 5 + 2;
+
+    // Points à travailler
+    if(s.points) {
+      if(y > H - 20) { y = newPage(); }
+      rect(mL, y, cW, 4.5, [8,8,8]);
+      rect(mL, y, 1.5, 4.5, C.accent);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(5.5);
+      text(C.accent);
+      doc.text('POINTS À TRAVAILLER', mL + 3, y + 3.2);
+      y += 5.5;
+
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(6.5);
+      text(C.muted);
+      const lines = doc.splitTextToSize(s.points, cW - 4);
+      lines.forEach(ln => {
+        if(y > H - 15) { y = newPage(); }
+        doc.text(ln, mL + 2, y + 3);
+        y += 3.8;
+      });
+      y += 2;
+    }
+
+    // Séparateur entre suivis
+    y += 3;
+    line(mL, y - 1.5, mL + cW, y - 1.5, C.border, 0.2);
+  });
+
+  // Pied de page final
+  addPageNum();
+  bottomStripe();
+
+  return doc;
+}
+
+function exportBilanArbitre(nom) {
+  const doc = buildBilanPDF(nom);
+  const safeName = nom.replace(/\s+/g,'_').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  doc.save(`Bilan_${safeName}_MHB_25-26.pdf`);
+}
+
+function exportTousBilans() {
+  const arbitres = getArbitres();
+  if(!arbitres.length) return;
+  const btn = document.querySelector('.export-btn.all');
+  btn.disabled = true;
+  btn.textContent = '⏳ Génération...';
+  let i = 0;
+  function next() {
+    if(i >= arbitres.length) {
+      btn.disabled = false;
+      btn.textContent = '⬇ Tous les bilans';
+      return;
+    }
+    const nom = arbitres[i++];
+    const doc = buildBilanPDF(nom);
+    const safeName = nom.replace(/\s+/g,'_').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    doc.save(`Bilan_${safeName}_MHB_25-26.pdf`);
+    setTimeout(next, 450);
+  }
+  setTimeout(next, 100);
+}
+
+</script>
+
+</body>
+</html>

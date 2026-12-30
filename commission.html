@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commission Arbitrage — Meylan HB 26-27</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red:       #C8102E;
+      --red-dark:  #9b0d23;
+      --gold:      #F0A500;
+      --dark:      #0d0d0d;
+      --surface:   #161616;
+      --card:      #1e1e1e;
+      --border:    #2a2a2a;
+      --muted:     #5a5a5a;
+      --light:     #e8e8e8;
+      --white:     #ffffff;
+      --rouge: #E8001D;
+      --noir: #0D0D0D;
+      --blanc: #F5F2EC;
+      --gris: #1A1A1A;
+      --gris-mid: #2E2E2E;
+      --accent: #FFD100;
+      --texte-doux: #9A9A9A;
+      --bleu: #4A9FFF;
+    }
+
+    /* ── HERO BAND ── */
+    .hero {
+      background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 50%, #e8213e 100%);
+      padding: 3.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: 'ARBITRAGE';
+      position: absolute;
+      font-weight: 900;
+      font-size: 14rem;
+      color: rgba(0,0,0,0.12);
+      letter-spacing: -0.04em;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .hero h2 {
+      font-weight: 900;
+      font-size: 3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      position: relative;
+    }
+    .hero p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.75);
+      margin-top: 0.5rem;
+      letter-spacing: 0.04em;
+      position: relative;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 2.5rem 2rem 1.2rem;
+      margin: 0 auto;
+    }
+    .section-label h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+      padding: 0 2rem 2rem;
+      margin: 0 auto;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+      border-color: var(--red);
+    }
+    .card.example {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+    .example-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: var(--gold);
+      color: var(--dark);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 2px;
+      z-index: 2;
+    }
+
+    /* Photo area */
+    .card-photo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #252525;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-photo .placeholder-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--muted);
+    }
+    .card-photo .placeholder-icon svg {
+      width: 56px; height: 56px;
+      opacity: 0.35;
+    }
+    .card-photo .placeholder-icon span {
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Accent bar */
+    .card-accent {
+      height: 3px;
+      background: var(--red);
+    }
+    .card.example .card-accent {
+      background: var(--gold);
+    }
+
+    /* Info */
+    .card-info {
+      padding: 1rem 1rem 1.2rem;
+      flex: 1;
+    }
+    .card-grade {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 0.35rem;
+    }
+    .card.example .card-grade { color: var(--gold); }
+
+    .card-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 1.2rem;
+      line-height: 1.15;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .card-firstname {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 300;
+      font-size: 0.88rem;
+      color: var(--light);
+      margin-top: 0.15rem;
+    }
+
+    /* Placeholder name */
+    .placeholder-name {
+      height: 1rem;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 0.4rem;
+    }
+    .placeholder-name.short { width: 60%; }
+    .placeholder-name.long  { width: 85%; }
+    .placeholder-name.xshort{ width: 40%; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── EDIT NOTICE ── */
+    .edit-notice {
+      max-width: 1200px;
+      margin: 2rem auto 0;
+      padding: 0 2rem;
+    }
+    .edit-notice-inner {
+      background: #1a1a0e;
+      border: 1px solid #3a3a10;
+      border-left: 3px solid var(--gold);
+      border-radius: 3px;
+      padding: 0.9rem 1.2rem;
+      font-size: 0.82rem;
+      color: #b0a060;
+      line-height: 1.6;
+    }
+    .edit-notice-inner strong { color: var(--gold); }
+    code {
+      background: rgba(240,165,0,0.1);
+      border: 1px solid rgba(240,165,0,0.2);
+      border-radius: 2px;
+      padding: 1px 5px;
+      font-size: 0.78rem;
+      font-family: monospace;
+      color: var(--gold);
+    }
+
+    @media (max-width: 640px) {
+      .hero h2 { font-size: 2rem; }
+      .hero::before { font-size: 6rem; }
+      nav { display: none; }
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--noir);
+    color: var(--blanc);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* BANDE DÉCORATIVE HAUT */
+  .top-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--rouge) 0%, var(--accent) 50%, var(--rouge) 100%);
+  }
+
+  /* HEADER */
+  header {
+    padding: 2.5rem 3rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    border-bottom: 1px solid #222;
+    position: relative;
+  }
+
+  .logo-badge {
+    width: 75px;
+    height: 75px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: white;
+    flex-shrink: 0;
+    letter-spacing: 1px;
+  }
+
+  .header-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--blanc);
+    line-height: 1;
+  }
+
+  .header-text p {
+    font-size: 0.72rem;
+    color: var(--texte-doux);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .header-contact {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--texte-doux);
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  .header-contact strong {
+    color: var(--accent);
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* NAV SECONDAIRE */
+  .subnav {
+    padding: 0 3rem;
+    border-bottom: 1px solid #222;
+    display: flex;
+    gap: 0;
+  }
+
+  .subnav a {
+    padding: 0.9rem 1.4rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--texte-doux);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .subnav a.active,
+  .subnav a:hover {
+    color: var(--blanc);
+    border-bottom-color: var(--bleu);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 4rem 3rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: 'ARBITRAGE';
+    position: absolute;
+    right: -1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12rem;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    letter-spacing: 4px;
+    white-space: nowrap;
+  }
+
+  .hero-label {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--bleu);
+    margin-bottom: 1rem;
+  }
+
+  .hero h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--blanc);
+  }
+
+  .hero h2 span {
+    color: var(--bleu);
+  }
+
+  .hero-sub {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+    font-weight: 300;
+    max-width: 480px;
+    line-height: 1.6;
+  }
+
+  /* GRILLE ACTIONS */
+  .section-title {
+    padding: 0 3rem 1.2rem;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+    border-bottom: 1px solid #222;
+    margin-bottom: 2rem;
+  }
+
+  .actions-grid {
+    padding: 0 3rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background: #1a1a1a;
+    border: 1px solid #1a1a1a;
+    margin-bottom: 3rem;
+  }
+
+  .action-card {
+    background: var(--gris);
+    padding: 2rem;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+
+  .action-card::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--bleu);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s ease;
+  }
+
+  .action-card:hover {
+    background: var(--gris-mid);
+  }
+
+  .action-card:hover::after {
+    transform: scaleY(1);
+  }
+
+  .action-card.primary {
+    background: var(--bleu);
+  }
+
+  .action-card.primary::after {
+    background: var(--accent);
+  }
+
+  .action-card.primary:hover {
+    background: #c8001a;
+  }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .action-card.primary .card-icon {
+    background: rgba(0,0,0,0.2);
+  }
+
+  .action-card:not(.primary) .card-icon {
+    background: #333;
+  }
+
+  .card-content h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+    color: var(--blanc);
+    line-height: 1.1;
+  }
+
+  .action-card.primary .card-content h3 {
+    color: white;
+  }
+
+  .card-content p {
+    font-size: 0.75rem;
+    color: var(--texte-doux);
+    font-weight: 300;
+    line-height: 1.5;
+    margin-top: 0.3rem;
+  }
+
+  .action-card.primary .card-content p {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .card-arrow {
+    margin-top: auto;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .action-card.primary .card-arrow {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .card-arrow::after {
+    content: '→';
+    transition: transform 0.2s;
+  }
+
+  .action-card:hover .card-arrow::after {
+    transform: translateX(4px);
+  }
+
+  /* SECTION TÉLÉCHARGEMENTS */
+  .downloads-section {
+    padding: 0 3rem 3rem;
+  }
+
+  .downloads-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: #1a1a1a;
+    border: 1px solid #1a1a1a;
+  }
+
+  .download-item {
+    background: var(--gris);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .download-item:hover {
+    background: var(--gris-mid);
+  }
+
+  .dl-icon {
+    width: 36px;
+    height: 36px;
+    background: #333;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+
+  .dl-text h4 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--blanc);
+    letter-spacing: 0.5px;
+  }
+
+  .dl-text p {
+    font-size: 0.7rem;
+    color: var(--texte-doux);
+    margin-top: 2px;
+  }
+
+  .dl-badge {
+    margin-left: auto;
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .dl-badge.clean {
+    background: rgba(232,0,29,0.15);
+    color: var(--rouge);
+    border: 1px solid rgba(232,0,29,0.3);
+  }
+
+  .dl-badge.filigrane {
+    background: rgba(74,159,255,0.12);
+    color: var(--bleu);
+    border: 1px solid rgba(74,159,255,0.3);
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 3rem;
+    padding: 1.5rem 3rem;
+    border-top: 1px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  footer p {
+    font-size: 0.68rem;
+    color: var(--texte-doux);
+    letter-spacing: 1px;
+  }
+
+  footer a {
+    font-size: 0.68rem;
+    color: var(--texte-doux);
+    text-decoration: none;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+
+  footer a:hover { color: var(--rouge); }
+
+  .bottom-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--rouge) 0%, var(--accent) 50%, var(--rouge) 100%);
+  }
+
+  @media (max-width: 700px) {
+    header, .subnav, .hero, .section-title, .actions-grid, .downloads-section, footer {
+      padding-left: 1.2rem;
+      padding-right: 1.2rem;
+    }
+    .downloads-row { grid-template-columns: 1fr; }
+    .hero::before { display: none; }
+    .header-contact { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-stripe"></div>
+
+<header>
+  <img class="logo-badge" src="MHB_logo.png"/>
+  <div class="header-text">
+    <h1>Suivi Pédagogique</h1>
+    <p>Meylan Handball · Arbitrage · Saison 26-27</p>
+  </div>
+</header>
+
+<nav class="subnav">
+  <a href="index.html">Accueil</a>
+  <a href="ressources.html">Fiches d'aide</a>
+  <a href="commission.html" class="active">Commission</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>Commission Arbitrage</h2>
+  <p>Meylan Handball · Saison 2026-2027</p>
+</div>
+
+  <!-- ═══════════ RESPONSABLES ═══════════ -->
+  <div class="section-label">
+    <h3>Responsables</h3>
+  </div>
+
+  <div class="grid">
+
+    <div class="card example">
+      <div class="card-photo">
+        <img src="photos/MG_2233.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Responsable de l'Arbitrage</div>
+        <div class="card-name">Xavier FINI</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card example">
+      <div class="card-photo">
+        <img src="photos/IMG_4127.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Référent désignations</div>
+        <div class="card-name">Patrick CHENEVIERE</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+  </div><!-- /grid responsables -->
+
+  <!-- ═══════════ ARBITRES ═══════════ -->
+  <div class="section-label">
+    <h3>Juges Arbitres</h3>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/20230518_181101.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Territorial T2</div>
+        <div class="card-name">Elsa GAIDET</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/IMG_4127.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Territorial T3</div>
+        <div class="card-name">Patrick CHENEVIERE</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/MG_2233.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Territorial T3</div>
+        <div class="card-name">Xavier FINI</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/photo .jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Territorial T3</div>
+        <div class="card-name">Jules MARTEL</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/photo identite.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Territorial T3</div>
+        <div class="card-name">Antoine MELIAND</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+    
+  </div><!-- /grid arbitres -->
+
+  <!-- ═══════════ ARBITRES JEUNES ═══════════ -->
+  <div class="section-label">
+    <h3>Juges Arbitres jeunes</h3>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Augustin Mavraganis.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Territorial T3</div>
+        <div class="card-name">Augustin MAVRAGANIS</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Kylian_TOUR.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Territorial T3</div>
+        <div class="card-name">Kylian TOUR</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/1693921848069..jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Territorial T3</div>
+        <div class="card-name">Elena LUCATELLI</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Ilona_TOUR.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Territorial T3</div>
+        <div class="card-name">Ilona TOUR</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/IMG_0097.png"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Lucas MIGNOT</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Louis-FILIPPI.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Louis FILIPPI</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/1000084110.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Tim TOUR</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Nathan_COYNET.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Nathan COYNET</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/chrome_screenshot_3 sept. 2024 21_36_29 GMT+02_00.png"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Eden MAUJEAN</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/IMG_1518.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Maxime COURNEDE</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Jen_MORLOT.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Jens MORLOT</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Elikya_MULOMBA.jpeg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Elikya MULOMBA</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Meloe_GOLERET.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Meloe GOLERET</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Eliott_MAUJEAN.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Eliott MAUJEAN</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-photo">
+        <img src="photos/Nathan_COURNEDE.jpeg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Juge Arbitre Jeune Club</div>
+        <div class="card-name">Nathan COURNEDE</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+    
+  </div><!-- /grid arbitres jeunes -->
+
+  <div class="section-label">
+    <h3>Indication "j'arbitre" sur licence</h3>
+  </div>
+
+  <div class="grid">
+
+    <div class="card example">
+      <div class="card-photo">
+        <img src="photos/Marcel CHABOUD.jpeg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Potentiel arbitre</div>
+        <div class="card-name">Marcel CHABOUD</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+    <div class="card example">
+      <div class="card-photo">
+        <img src="photos/Lucine CHEVRIER.jpg"/>
+      </div>
+      <div class="card-accent"></div>
+      <div class="card-info">
+        <div class="card-grade">Potentiel arbitre</div>
+        <div class="card-name">Lucine CHEVRIER</div>
+        <div class="card-firstname"></div>
+      </div>
+    </div>
+
+  </div><!-- /grid potentiels arbitres -->
+
+
+  <!-- FOOTER -->
+  <footer>
+    © 2026-2027 Meylan Handball · Commission d'Arbitrage
+  </footer>
+
+</body>
+</html>
