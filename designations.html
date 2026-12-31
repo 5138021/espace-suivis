@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Désignations — Meylan HB 26-27</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+
+<!-- ══════════════════════════════════════════════════════════
+     1) CONFIGURATION FIREBASE
+     Même projet que planning.html (les désignations sont rangées
+     dans un nœud séparé : "designations_2627").
+     ══════════════════════════════════════════════════════════ -->
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey:            "AIzaSyA16Vp2AhTjxdUSAJ4wSOfVCFvXiaeemfM",
+    authDomain:        "designation-arbitres.firebaseapp.com",
+    databaseURL:       "https://designation-arbitres-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId:         "designation-arbitres",
+    storageBucket:     "designation-arbitres.firebasestorage.app",
+    messagingSenderId: "711984971242",
+    appId:             "1:711984971242:web:361511d907b0d046e04693"
+  };
+</script>
+
+<!-- ══════════════════════════════════════════════════════════
+     2) DONNÉES À ÉDITER : LES MATCHS ET LES ARBITRES
+     ──────────────────────────────────────────────────────────
+     Un match = un objet. Champs :
+       id          OBLIGATOIRE, unique et STABLE (ex : "m001").
+                   Les désignations sont rattachées à cet id :
+                   ne le changez jamais après avoir désigné.
+       date        "AAAA-MM-JJ"
+       heure       "HH:MM" (sert à détecter les conflits d'horaire)
+       rencontre   libellé affiché (ex : "M13 Masculin Excellence - Uriage")
+       lieu        salle / gymnase (facultatif)
+       nbArbitres  facultatif. Par défaut, deux menus sont proposés et UN SEUL
+                   arbitre suffit pour que le match soit « Désigné ».
+                   Mettez 1 pour n'afficher qu'un seul menu.
+       note        information libre affichée sous le match (facultatif)
+     Vous pouvez ajouter autant d'autres champs que vous voulez,
+     ils sont conservés (mais seuls ceux ci-dessus sont affichés).
+     ══════════════════════════════════════════════════════════ -->
+<script>
+const MATCHS = [
+  // ── EXEMPLES À REMPLACER ───────────────────────────────
+  { id: "m001", date: "2027-01-09", heure: "14:00", rencontre: "M13 TEST TEST",  lieu: "Gymnase de Meylan",  nbArbitres: 2 },
+];
+
+const JUGES_ARBITRES = ["Elsa Gaidet","Patrick Cheneviere","Xavier Fini","Jules Martel","Antoine Meliand"];
+const JAJ = ["Augustin Mavraganis","Kylian Tour","Elena Lucatelli","Ilona Tour","Lucas Mignot","Louis Filippi","Tim Tour","Nathan Coynet","Eden Maujean","Maxime Cournede","Jens Morlot","Elikya Mulomba","Meloe Goleret","Eliott Maujean","Nathan Cournede"];
+
+// Durée approximative d'un match + trajet, en minutes : deux désignations
+// plus proches que cette valeur le même jour sont signalées comme conflit.
+const DUREE_CONFLIT_MIN = 90;
+
+// Envoi automatique des convocations aux parents (script Google : voir Code.gs).
+// Tant que "url" commence par COLLE_, « Confirmer » confirme sans envoyer de mail.
+const CONVOCATION = {
+  url:    "https://script.google.com/macros/s/AKfycbydD8XetpW2d-JrCaOW_c3z-FYJwFpb3g0ll9KITStr8fctNQYUJOXCC1mAg8pFan_0Zg/exec",   // URL de l'application Web (se termine par /exec)
+  secret: "ComArbitresMHB38!="                    // identique à CONFIG.SECRET dans Code.gs
+};
+</script>
+
+<!-- ══════════════════════════════════════════════════════════
+     3) SYNCHRONISATION FIREBASE (module)
+     ══════════════════════════════════════════════════════════ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, remove, update }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const ACTIVE = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("COLLE_");
+
+  if (ACTIVE) {
+    try {
+      const PATH = 'designations_2627';
+      const app  = initializeApp(FIREBASE_CONFIG);
+      const DB   = getDatabase(app);
+      const root = ref(DB, PATH);
+
+      window.setSync('connecting');
+
+      window.dbSave  = async (id, patch) => update(ref(DB, `${PATH}/${id}`), { ...patch, _ts: Date.now() });
+      window.dbClear = async (id)        => remove(ref(DB, `${PATH}/${id}`));
+
+      onValue(root, (snap) => {
+        window._designations = snap.val() || {};
+        window.setSync('online');
+        window.renderAll();
+      }, (err) => {
+        console.error(err);
+        window.setSync('offline', err && err.code === 'PERMISSION_DENIED' ? 'Accès refusé (règles)' : null);
+      });
+
+      let everConnected = false;
+      onValue(ref(DB, '.info/connected'), (s) => {
+        if (s.val() === true)  { everConnected = true; window.setSync('online'); }
+        if (s.val() === false && everConnected) window.setSync('offline');
+      });
+    } catch (e) {
+      console.error(e);
+      window.setSync('offline');
+    }
+  }
+</script>
+
+<style>
+  :root {
+    --rouge:  #E8001D;
+    --noir:   #0D0D0D;
+    --blanc:  #F5F2EC;
+    --gris:   #1A1A1A;
+    --gris-mid:#2E2E2E;
+    --accent: #FFD100;
+    --muted:  #9A9A9A;
+    --bleu:   #4A9FFF;
+    --ins:    #e53935;
+    --opt:    #fb8c00;
+    --cor:    #43a047;
+    --inc:    #B388FF;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body { background: var(--noir); color: var(--blanc); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  .top-stripe, .bottom-stripe { height: 4px; background: linear-gradient(90deg, var(--rouge) 0%, var(--accent) 50%, var(--rouge) 100%); }
+
+  header { padding: 2.5rem 3rem 2rem; display: flex; align-items: center; gap: 1.5rem; border-bottom: 1px solid #222; }
+  .logo-badge { width:75px; height:75px; border-radius:4px; flex-shrink:0; object-fit:contain; }
+  .header-text h1 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 3px; line-height: 1; }
+  .header-text p { font-size: .72rem; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  nav.subnav, .subnav { padding: 0 3rem; border-bottom: 1px solid #222; display: flex; }
+  .subnav a { padding: .9rem 1.4rem; font-size: .72rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; }
+  .subnav a.active, .subnav a:hover { color: var(--blanc); border-bottom-color: var(--bleu); }
+
+  /* HERO */
+  .hero { padding: 4rem 3rem 3rem; position: relative; overflow: hidden; }
+  .hero::before { content: 'DÉSIGNATIONS'; position: absolute; right: -1rem; top: 50%; transform: translateY(-50%); font-family: 'Bebas Neue', sans-serif; font-size: 10rem; color: rgba(255,255,255,.03); pointer-events: none; letter-spacing: 4px; white-space: nowrap; }
+  .hero-label { font-size: .65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--bleu); margin-bottom: 1rem; }
+  .hero h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.8rem, 6vw, 5rem); letter-spacing: 4px; line-height: 1; }
+  .hero h2 span { color: var(--bleu); }
+  .hero-sub { margin-top: 1rem; font-size: .85rem; color: var(--muted); font-weight: 300; max-width: 540px; line-height: 1.6; }
+
+  /* STATS */
+  .stats-bar { padding: 0 3rem 2rem; display: flex; gap: 1px; background: #1a1a1a; border-top: 1px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; margin-bottom: 2.5rem; }
+  .stat-item { flex: 1; background: var(--gris); padding: 1.2rem 1.5rem; display: flex; flex-direction: column; gap: .2rem; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 2px; line-height: 1; }
+  .stat-label { font-size: .6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+  /* BANDEAU D'AVERTISSEMENT SUR LES DONNÉES */
+  .data-warning { display: none; margin: 0 3rem 1.5rem; font-size: .72rem; color: var(--inc); background: rgba(179,136,255,.07); border: 1px dashed rgba(179,136,255,.35); padding: .8rem 1rem; line-height: 1.6; }
+
+  /* FILTRES */
+  .filters { padding: 0 3rem 1.2rem; display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-size: .62rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-right: .4rem; }
+
+  .ghost-btn { background: none; border: 1px solid #2a2a2a; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: .68rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 7px 14px; border-radius: 2px; cursor: pointer; transition: all .15s; }
+  .ghost-btn:hover, .ghost-btn.active { border-color: var(--bleu); color: var(--bleu); background: rgba(74,159,255,.06); }
+  .ghost-btn.active { font-weight: 600; }
+
+  .period-select { background: var(--gris); border: 1px solid #2a2a2a; border-radius: 2px; color: var(--blanc); font-family: 'DM Sans', sans-serif; font-size: .72rem; padding: 7px 12px; outline: none; }
+  .period-select:focus { border-color: var(--bleu); }
+
+  .search-wrap { position: relative; margin-left: auto; }
+  .search-wrap input { background: var(--gris); border: 1px solid #2a2a2a; border-radius: 2px; padding: 7px 14px 7px 32px; font-family: 'DM Sans', sans-serif; font-size: .75rem; color: var(--blanc); outline: none; width: 200px; transition: border-color .15s; }
+  .search-wrap input:focus { border-color: var(--bleu); }
+  .search-wrap input::placeholder { color: #444; }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #444; font-size: .8rem; pointer-events: none; }
+
+  .actions-bar { padding: 0 3rem 1.5rem; display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .spacer { flex: 1; }
+  .sync { display: flex; align-items: center; gap: .5rem; font-size: .62rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #555; transition: background .4s; }
+  .gold-btn { background: none; border: 1px solid var(--accent); color: var(--accent); font-family: 'DM Sans', sans-serif; font-size: .7rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 18px; border-radius: 2px; cursor: pointer; transition: all .15s; }
+  .gold-btn:hover { background: rgba(255,209,0,.08); }
+
+  .section-label { padding: 0 3rem 1rem; font-size: .65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid #222; }
+
+  /* RÉPARTITION PAR ARBITRE */
+  #repart { display: none; padding: 1.5rem 3rem; border-bottom: 1px solid #222; background: #0e0e0e; }
+  .repart-group { margin-bottom: 1.2rem; }
+  .repart-group:last-child { margin-bottom: 0; }
+  .repart-title { font-size: .58rem; letter-spacing: 2px; text-transform: uppercase; color: #555; margin-bottom: .6rem; }
+  .repart-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip { display: flex; align-items: center; gap: .6rem; background: var(--gris); border: 1px solid #222; padding: .45rem .8rem; font-size: .72rem; }
+  .chip b { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; letter-spacing: 1px; color: var(--bleu); font-weight: 400; }
+  .chip.zero { color: #555; }
+  .chip.zero b { color: #444; }
+
+  /* LISTE */
+  .list-wrap { padding: 0 3rem 3rem; }
+  .list-count { padding: .8rem 0; font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: #555; border-bottom: 1px solid #1a1a1a; }
+  .list-count span { color: var(--bleu); }
+
+  .day-sep { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.6rem 0 .6rem; border-bottom: 1px solid #222; margin-bottom: .2rem; }
+  .day-sep .d { font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem; letter-spacing: 2px; }
+  .day-sep .c { font-size: .6rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .day-sep .c em { font-style: normal; color: var(--ins); }
+
+  .row {
+    display: grid;
+    grid-template-columns: 70px minmax(0,1.5fr) 195px 195px 150px;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0 1rem .8rem;
+    border-bottom: 1px solid #181818;
+    border-left: 3px solid transparent;
+    transition: background .15s;
+  }
+  .row:hover { background: #111; }
+  .row.s-a_designer { border-left-color: var(--ins); }
+  .row.s-incomplet  { border-left-color: var(--opt); }
+  .row.s-designe    { border-left-color: var(--bleu); }
+  .row.s-confirme   { border-left-color: var(--cor); }
+
+  .row-time { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 1px; text-align: center; }
+  .row-time small { display: block; font-family: 'DM Sans', sans-serif; font-size: .56rem; letter-spacing: 1px; color: var(--muted); }
+
+  .row-match { min-width: 0; }
+  .row-title { font-size: .84rem; font-weight: 600; line-height: 1.35; }
+  .row-sub { font-size: .68rem; color: var(--muted); margin-top: 3px; }
+  .row-note { font-size: .68rem; color: var(--muted); font-style: italic; font-weight: 300; margin-top: 3px; }
+  .row-warn { font-size: .68rem; color: var(--opt); margin-top: 5px; line-height: 1.5; }
+
+  .cell { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+  .cell-label { font-size: .56rem; letter-spacing: 1.5px; text-transform: uppercase; color: #555; }
+  .cell select { width: 100%; background: #111; border: 1px solid #2a2a2a; border-radius: 2px; color: var(--blanc); font-family: 'DM Sans', sans-serif; font-size: .76rem; padding: .5rem .6rem; outline: none; transition: border-color .15s; }
+  .cell select:focus { border-color: var(--bleu); }
+  .cell select.has-value { border-color: rgba(74,159,255,.35); }
+  .cell select.conflict { border-color: var(--opt); }
+  .cell select option, .cell select optgroup { background: #111; }
+  .cell .na { font-size: .72rem; color: #333; padding: .5rem 0; }
+
+  .row-status { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+  .tag { display: inline-block; font-size: .56rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; }
+  .s-a_designer .tag { background: rgba(229,57,53,.12);  color: var(--ins);  border: 1px solid rgba(229,57,53,.25); }
+  .s-incomplet  .tag { background: rgba(251,140,0,.12);  color: var(--opt);  border: 1px solid rgba(251,140,0,.25); }
+  .s-designe    .tag { background: rgba(74,159,255,.12); color: var(--bleu); border: 1px solid rgba(74,159,255,.25); }
+  .s-confirme   .tag { background: rgba(67,160,71,.12);  color: var(--cor);  border: 1px solid rgba(67,160,71,.25); }
+
+  .mini-actions { display: flex; gap: .4rem; }
+  .mini-btn { background: none; border: 1px solid #2a2a2a; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: .6rem; letter-spacing: 1px; text-transform: uppercase; padding: 4px 9px; border-radius: 2px; cursor: pointer; transition: all .15s; }
+  .mini-btn:hover { border-color: var(--cor); color: var(--cor); }
+  .mini-btn.on { border-color: var(--cor); color: var(--cor); background: rgba(67,160,71,.08); }
+  .mini-btn.clear:hover { border-color: var(--ins); color: var(--ins); }
+  .mini-btn:disabled { opacity: .3; cursor: not-allowed; border-color: #2a2a2a; color: var(--muted); }
+
+  .conv { display: inline-block; font-size: .56rem; letter-spacing: 1.2px; text-transform: uppercase; line-height: 1.4; }
+  .conv-ok { color: var(--cor); }
+  .conv-part { color: var(--opt); }
+  .conv-todo { color: var(--muted); }
+
+  .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.82); align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--gris); border: 1px solid #2a2a2a; width: 92%; max-width: 540px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { padding: 1.3rem 1.8rem; border-bottom: 1px solid #222; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 3px; }
+  .modal-close { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; width: 30px; height: 30px; }
+  .modal-close:hover { color: var(--blanc); }
+  .modal-body { padding: 1.6rem 1.8rem; display: flex; flex-direction: column; gap: 1.1rem; }
+  .modal-footer { padding: 1.1rem 1.8rem; border-top: 1px solid #222; display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+  .modal-footer-right { display: flex; gap: .6rem; margin-left: auto; }
+  .field { display: flex; flex-direction: column; gap: .4rem; }
+  .field label.lbl { font-size: .6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+  .field textarea { background: #111; border: 1px solid #2a2a2a; border-radius: 2px; color: var(--blanc); font-family: 'DM Sans', sans-serif; font-size: .82rem; padding: .6rem .85rem; outline: none; resize: vertical; }
+  .field textarea:focus { border-color: var(--bleu); }
+  .btn-save { background: none; border: 1px solid var(--accent); color: var(--accent); font-family: 'DM Sans', sans-serif; font-size: .7rem; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 20px; border-radius: 2px; cursor: pointer; transition: all .15s; }
+  .btn-save:hover { background: rgba(255,209,0,.08); }
+  .btn-save:disabled { opacity: .5; cursor: wait; }
+  .convoc-match { font-size: .84rem; line-height: 1.6; padding: .8rem 1rem; background: #111; border-left: 3px solid var(--bleu); }
+  .convoc-match small { display: block; color: var(--muted); font-size: .7rem; }
+  .who-item { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; font-size: .8rem; border-bottom: 1px solid #181818; cursor: pointer; }
+  .who-item em { margin-left: auto; font-style: normal; font-size: .58rem; letter-spacing: 1px; text-transform: uppercase; color: var(--cor); }
+  .convoc-hint { font-size: .66rem; color: #666; line-height: 1.6; }
+
+  .empty-state { padding: 4rem 0; text-align: center; }
+  .empty-state p { font-size: .78rem; color: #444; letter-spacing: 1px; line-height: 1.8; }
+
+  .toast { position: fixed; bottom: 2rem; right: 2rem; z-index: 200; background: var(--gris-mid); border: 1px solid #333; border-left: 3px solid var(--cor); padding: .75rem 1.3rem; font-size: .76rem; opacity: 0; transform: translateY(8px); transition: .3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: none; }
+
+  footer { margin-top: 3rem; padding: 1.5rem 3rem; border-top: 1px solid #222; display: flex; align-items: center; justify-content: space-between; }
+  footer p, footer a { font-size: .68rem; color: var(--muted); letter-spacing: 1px; text-decoration: none; }
+  footer a { transition: color .2s; }
+  footer a:hover { color: var(--rouge); }
+
+  @media (max-width: 960px) {
+    .row { grid-template-columns: 60px 1fr; }
+    .row .cell, .row .row-status { grid-column: 2; }
+  }
+
+  @media (max-width: 768px) {
+    header, nav.subnav, .subnav, .hero, .filters, .actions-bar, .section-label, .list-wrap, #repart, footer { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .data-warning { margin-left: 1.2rem; margin-right: 1.2rem; }
+    .stats-bar { padding-left: 0; padding-right: 0; flex-wrap: wrap; }
+    .stat-item { min-width: 45%; }
+    .hero::before { display: none; }
+    .search-wrap { margin-left: 0; width: 100%; }
+    .search-wrap input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<script src="nav.js"></script>
+
+<main>
+
+  <section class="hero">
+    <p class="hero-label">Saison 2026-2027</p>
+    <h2>Désignation des <span>arbitres</span></h2>
+    <p class="hero-sub">Attribuez les arbitres à chaque match. Les désignations sont enregistrées en direct pour toute la commission et les conflits d'horaire sont signalés automatiquement.</p>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-value" id="stat-total">—</div><div class="stat-label">Matchs</div></div>
+    <div class="stat-item"><div class="stat-value" id="stat-todo" style="color:var(--ins)">—</div><div class="stat-label">À désigner</div></div>
+    <div class="stat-item"><div class="stat-value" id="stat-done" style="color:var(--bleu)">—</div><div class="stat-label">Désignés</div></div>
+    <div class="stat-item"><div class="stat-value" id="stat-conf" style="color:var(--cor)">—</div><div class="stat-label">Confirmés</div></div>
+    <div class="stat-item"><div class="stat-value" id="stat-conflit" style="color:var(--opt)">—</div><div class="stat-label">Conflits d'horaire</div></div>
+  </div>
+
+  <div class="data-warning" id="data-warning"></div>
+
+  <div class="filters">
+    <span class="filter-label">Filtrer :</span>
+    <button class="ghost-btn active" onclick="setFilter('tous', this)">Tous</button>
+    <button class="ghost-btn" onclick="setFilter('a_designer', this)">À désigner</button>
+    <button class="ghost-btn" onclick="setFilter('designe', this)">Désigné</button>
+    <button class="ghost-btn" onclick="setFilter('confirme', this)">Confirmé</button>
+    <select class="period-select" id="period" onchange="renderAll()" aria-label="Période">
+      <option value="avenir">Matchs à venir</option>
+      <option value="passes">Matchs passés</option>
+      <option value="tous">Toute la saison</option>
+    </select>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Match, lieu, arbitre…" oninput="renderAll()">
+    </div>
+  </div>
+
+  <div class="actions-bar">
+    <button class="ghost-btn" id="btn-repart" onclick="toggleRepart()">Répartition par arbitre</button>
+    <button class="ghost-btn" onclick="copySummary()">Copier les désignations</button>
+    <div class="spacer"></div>
+    <div class="sync"><div class="sync-dot" id="sync-dot"></div><span id="sync-lbl">Initialisation…</span></div>
+  </div>
+
+  <p class="section-label">Matchs et désignations</p>
+
+  <div id="repart"></div>
+
+  <div class="list-wrap">
+    <div class="list-count" id="list-count"></div>
+    <div id="list"></div>
+  </div>
+
+</main>
+
+<!-- FENÊTRE DE CONVOCATION -->
+<div class="modal-backdrop" id="convoc-backdrop" onclick="if(event.target===this)closeConvoc()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="convoc-title">Confirmer et convoquer</h2>
+      <button class="modal-close" onclick="closeConvoc()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="convoc-match" id="convoc-match"></div>
+      <div class="field">
+        <label class="lbl">Envoyer la convocation aux parents de</label>
+        <div id="convoc-who"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="convoc-msg">Message complémentaire (facultatif)</label>
+        <textarea id="convoc-msg" rows="3" placeholder="ex : Rendez-vous 30 minutes avant le coup d'envoi, prévoir la tenue complète."></textarea>
+      </div>
+      <div class="convoc-hint">Ce message s'ajoute au texte du mail. Le texte de base (objet, formule, signature) se modifie dans le script Google, bloc CONFIG.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="ghost-btn" id="convoc-skip" onclick="sendConvoc(false)">Confirmer sans mail</button>
+      <div class="modal-footer-right">
+        <button class="ghost-btn" onclick="closeConvoc()">Annuler</button>
+        <button class="btn-save" id="convoc-send" onclick="sendConvoc(true)">Envoyer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p>© 2026-2027 Meylan Handball · Commission d'Arbitrage</p>
+  <a href="index.html">← Retour à l'accueil</a>
+</footer>
+
+<div class="bottom-stripe"></div>
+
+<script>
+// ─────────────────────────────────────────────────────
+// OUTILS
+// ─────────────────────────────────────────────────────
+const MOIS  = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS_LONG = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const STATUT_LABEL = { a_designer:'À désigner', incomplet:'Incomplet', designe:'Désigné', confirme:'Confirmé' };
+const LS_KEY = 'mhb_designations_local_2627';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => new Date(s + 'T12:00:00');
+const toMin = h => { const m = /^(\d{1,2}):(\d{2})$/.exec(h || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+// Les clés Firebase ne peuvent pas contenir . # $ [ ] /
+const safeId = x => String(x).trim().replace(/[.#$\[\]\/\s]+/g, '_').slice(0, 120);
+
+// ─────────────────────────────────────────────────────
+// PRÉPARATION DES MATCHS (+ contrôle des données saisies)
+// ─────────────────────────────────────────────────────
+const dataIssues = [];
+const seenIds = new Set();
+
+const MATCHES = MATCHS.map((m, i) => {
+  const id = safeId(m.id || `${m.date}_${m.heure || ''}_${m.rencontre || i}`);
+  if (!m.id) dataIssues.push(`Le match « ${esc(m.rencontre || '#' + (i + 1))} » n'a pas d'<b>id</b> : un id automatique est utilisé, il changera si vous modifiez ce match.`);
+  if (seenIds.has(id)) dataIssues.push(`L'id « ${esc(id)} » est utilisé par plusieurs matchs : leurs désignations seront mélangées.`);
+  seenIds.add(id);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date || '')) dataIssues.push(`Le match « ${esc(m.rencontre || id)} » a une date invalide (format attendu : AAAA-MM-JJ).`);
+  return { nbArbitres: 2, ...m, id, nbArbitres: m.nbArbitres === 1 ? 1 : 2 };
+}).filter(m => /^\d{4}-\d{2}-\d{2}$/.test(m.date || ''));
+
+if (dataIssues.length) {
+  const w = document.getElementById('data-warning');
+  w.innerHTML = '<b>Données des matchs à vérifier :</b><br>• ' + dataIssues.join('<br>• ');
+  w.style.display = 'block';
+}
+
+// ─────────────────────────────────────────────────────
+// COUCHE DE DONNÉES (locale par défaut, remplacée par Firebase si actif)
+// ─────────────────────────────────────────────────────
+window._designations = {};
+try { window._designations = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) {}
+const localSave = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(window._designations)); } catch (e) {} };
+
+window.dbSave = async (id, patch) => { window._designations[id] = { ...(window._designations[id] || {}), ...patch }; localSave(); renderAll(); };
+window.dbClear = async (id) => { delete window._designations[id]; localSave(); renderAll(); };
+
+window._syncState = 'local';
+window.setSync = (s, detail) => {
+  window._syncState = s;
+  const map = { local: ['#555', 'Mode local'], connecting: ['#FFD100', 'Connexion…'], online: ['#43a047', 'Synchronisé'], offline: ['#e53935', 'Hors ligne'] };
+  const [c, t] = map[s] || map.local;
+  document.getElementById('sync-dot').style.background = c;
+  document.getElementById('sync-lbl').textContent = detail || t;
+};
+const FIREBASE_ON = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('COLLE_');
+window.setSync(FIREBASE_ON ? 'connecting' : 'local');
+if (FIREBASE_ON) {
+  setTimeout(() => { if (window._syncState === 'connecting') window.setSync('offline', 'Connexion impossible'); }, 8000);
+}
+
+// ─────────────────────────────────────────────────────
+// ÉTAT
+// ─────────────────────────────────────────────────────
+let currentFilter = 'tous';
+const desig = id => window._designations[id] || {};
+
+function statusOf(m) {
+  const d = desig(m.id);
+  // Un seul arbitre suffit : le 2e est facultatif
+  if (assignedOf(m).length === 0) return 'a_designer';
+  return d.confirme ? 'confirme' : 'designe';
+}
+
+const assignedOf = m => { const d = desig(m.id); return [d.ja1, m.nbArbitres === 2 ? d.ja2 : null].filter(Boolean); };
+
+// Arbitres déjà pris sur un AUTRE match qui chevauche celui-ci
+function busyFor(m, all) {
+  const busy = new Set();
+  const t = toMin(m.heure);
+  if (t === null) return busy;
+  all.forEach(o => {
+    if (o.id === m.id || o.date !== m.date) return;
+    const to = toMin(o.heure);
+    if (to === null || Math.abs(to - t) >= DUREE_CONFLIT_MIN) return;
+    assignedOf(o).forEach(p => busy.add(p));
+  });
+  return busy;
+}
+
+function inPeriod(m) {
+  const p = document.getElementById('period').value;
+  const today = fmt(new Date());
+  if (p === 'avenir') return m.date >= today;
+  if (p === 'passes') return m.date < today;
+  return true;
+}
+
+function matchesSearch(m) {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (!q) return true;
+  const d = desig(m.id);
+  return [m.rencontre, m.lieu, d.ja1, d.ja2].some(x => (x || '').toLowerCase().includes(q));
+}
+
+function setFilter(key, btn) {
+  currentFilter = key;
+  document.querySelectorAll('.filters .ghost-btn').forEach(b => b.classList.toggle('active', b === btn));
+  renderAll();
+}
+
+// ─────────────────────────────────────────────────────
+// RENDU
+// ─────────────────────────────────────────────────────
+function optionsHtml(selected, busy, placeholder = '— À désigner —') {
+  const groups = [['Juges arbitres jeunes', JAJ], ['Juges arbitres', JUGES_ARBITRES]];
+  let o = `<option value="">${placeholder}</option>`;
+  groups.forEach(([label, names]) => {
+    o += `<optgroup label="${esc(label)}">` + names.map(n =>
+      `<option value="${esc(n)}"${n === selected ? ' selected' : ''}>${esc(n)}${busy.has(n) ? '  ⚠ déjà pris' : ''}</option>`).join('') + '</optgroup>';
+  });
+  if (selected && ![...JAJ, ...JUGES_ARBITRES].includes(selected)) o += `<option value="${esc(selected)}" selected>${esc(selected)}</option>`;
+  return o;
+}
+
+function renderAll() {
+  const periodMatches = MATCHES.filter(inPeriod);
+
+  // Statistiques (sur la période choisie)
+  const st = { a_designer: 0, incomplet: 0, designe: 0, confirme: 0 };
+  let conflits = 0;
+  periodMatches.forEach(m => {
+    st[statusOf(m)]++;
+    const busy = busyFor(m, MATCHES);
+    if (assignedOf(m).some(p => busy.has(p))) conflits++;
+  });
+  document.getElementById('stat-total').textContent   = periodMatches.length;
+  document.getElementById('stat-todo').textContent    = st.a_designer;
+  document.getElementById('stat-done').textContent    = st.designe;
+  document.getElementById('stat-conf').textContent    = st.confirme;
+  document.getElementById('stat-conflit').textContent = conflits;
+
+  // Liste filtrée
+  const p = document.getElementById('period').value;
+  const visible = periodMatches
+    .filter(m => (currentFilter === 'tous' || statusOf(m) === currentFilter) && matchesSearch(m))
+    .sort((a, b) => (a.date + (a.heure || '')).localeCompare(b.date + (b.heure || '')) * (p === 'passes' ? -1 : 1));
+
+  window._visible = visible;
+
+  document.getElementById('list-count').innerHTML =
+    `<span>${visible.length}</span> match${visible.length > 1 ? 's' : ''} affiché${visible.length > 1 ? 's' : ''}`;
+
+  const list = document.getElementById('list');
+
+  if (!MATCHES.length) {
+    list.innerHTML = `<div class="empty-state"><p>Aucun match défini.<br>Ajoutez-les dans le bloc <b>MATCHS</b> en haut du fichier.</p></div>`;
+  } else if (!visible.length) {
+    list.innerHTML = `<div class="empty-state"><p>Aucun match ne correspond à ces filtres.<br>Essayez « Toute la saison » dans le menu de période.</p></div>`;
+  } else {
+    let html = '';
+    let lastDate = '';
+    const perDay = {};
+    visible.forEach(m => { (perDay[m.date] = perDay[m.date] || []).push(m); });
+
+    visible.forEach(m => {
+      if (m.date !== lastDate) {
+        const dt = parse(m.date);
+        const day = perDay[m.date];
+        const todo = day.filter(x => statusOf(x) === 'a_designer').length;
+        html += `<div class="day-sep">
+          <span class="d">${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MOIS[dt.getMonth()]} ${dt.getFullYear()}</span>
+          <span class="c">${day.length} match${day.length > 1 ? 's' : ''}${todo ? ` · <em>${todo} à désigner</em>` : ''}</span>
+        </div>`;
+        lastDate = m.date;
+      }
+
+      const d = desig(m.id);
+      const s = statusOf(m);
+      const busy = busyFor(m, MATCHES);
+      const conflictPeople = assignedOf(m).filter(x => busy.has(x));
+      const id = esc(m.id);
+
+      const slot2 = m.nbArbitres === 2
+        ? `<select class="${d.ja2 ? 'has-value' : ''} ${conflictPeople.includes(d.ja2) ? 'conflict' : ''}" onchange="assign('${id}','ja2',this.value)">${optionsHtml(d.ja2, busy, '— Aucun —')}</select>`
+        : `<div class="na">Un seul arbitre</div>`;
+
+      html += `
+      <div class="row s-${s}">
+        <div class="row-time">${esc(m.heure) || '—'}</div>
+        <div class="row-match">
+          <div class="row-title">${esc(m.rencontre)}</div>
+          ${m.lieu ? `<div class="row-sub">${esc(m.lieu)}</div>` : ''}
+          ${m.note ? `<div class="row-note">${esc(m.note)}</div>` : ''}
+          ${conflictPeople.length ? `<div class="row-warn">⚠ ${conflictPeople.map(esc).join(', ')} ${conflictPeople.length > 1 ? 'sont déjà désignés' : 'est déjà désigné(e)'} sur un autre match à un horaire proche.</div>` : ''}
+        </div>
+        <div class="cell">
+          <span class="cell-label">Arbitre 1</span>
+          <select class="${d.ja1 ? 'has-value' : ''} ${conflictPeople.includes(d.ja1) ? 'conflict' : ''}" onchange="assign('${id}','ja1',this.value)">${optionsHtml(d.ja1, busy)}</select>
+        </div>
+        <div class="cell">
+          <span class="cell-label">Arbitre 2 · facultatif</span>
+          ${slot2}
+        </div>
+        <div class="row-status">
+          <span class="tag">${STATUT_LABEL[s]}</span>
+          ${convocChip(m)}
+          <div class="mini-actions">
+            <button class="mini-btn ${s === 'confirme' ? 'on' : ''}" ${['designe', 'confirme'].includes(s) ? '' : 'disabled'} onclick="onConfirmClick('${id}')">${s === 'confirme' ? '✓ Confirmé' : 'Confirmer'}</button>
+            ${(s === 'confirme' && convocationActive()) ? `<button class="mini-btn" onclick="openConvoc('${id}','resend')" title="Envoyer ou renvoyer la convocation aux parents">✉</button>` : ''}<button class="mini-btn clear" ${(d.ja1 || d.ja2) ? '' : 'disabled'} onclick="clearRow('${id}')" title="Retirer les arbitres">✕</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    list.innerHTML = html;
+  }
+
+  if (document.getElementById('repart').style.display === 'block') renderRepart();
+}
+
+function renderRepart() {
+  const counts = {};
+  [...JAJ, ...JUGES_ARBITRES].forEach(n => counts[n] = 0);
+  MATCHES.forEach(m => assignedOf(m).forEach(p => { counts[p] = (counts[p] || 0) + 1; }));
+
+  const group = (title, names) => {
+    const items = names.slice().sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, 'fr'));
+    return `<div class="repart-group"><div class="repart-title">${title}</div><div class="repart-grid">` +
+      items.map(n => `<div class="chip ${counts[n] ? '' : 'zero'}">${esc(n)}<b>${counts[n]}</b></div>`).join('') +
+      `</div></div>`;
+  };
+  const known = [...JAJ, ...JUGES_ARBITRES];
+  const others = Object.keys(counts).filter(n => !known.includes(n));
+  document.getElementById('repart').innerHTML =
+    group('Juges arbitres jeunes', JAJ) + group('Juges arbitres', JUGES_ARBITRES) + (others.length ? group('Autres', others) : '');
+}
+
+function toggleRepart() {
+  const el = document.getElementById('repart');
+  const open = el.style.display !== 'block';
+  el.style.display = open ? 'block' : 'none';
+  document.getElementById('btn-repart').classList.toggle('active', open);
+  if (open) renderRepart();
+}
+
+// ─────────────────────────────────────────────────────
+// ACTIONS
+// ─────────────────────────────────────────────────────
+async function assign(id, slot, value) {
+  const m = MATCHES.find(x => x.id === id);
+  const d = desig(id);
+  const other = slot === 'ja1' ? d.ja2 : d.ja1;
+  if (value && value === other) {
+    toast('Les deux arbitres doivent être différents.', true);
+    renderAll();
+    return;
+  }
+  try {
+    // Toute modification d'arbitre annule la confirmation précédente
+    await window.dbSave(id, { [slot]: value || '', confirme: false });
+    toast(value ? `${value} désigné(e) ✓` : 'Désignation retirée.');
+  } catch (e) {
+    console.error(e);
+    toast('Échec de l\'enregistrement (vérifiez la connexion).', true);
+    renderAll();
+  }
+}
+
+async function toggleConfirm(id) {
+  const d = desig(id);
+  try { await window.dbSave(id, { confirme: !d.confirme }); toast(!d.confirme ? 'Désignation confirmée ✓' : 'Confirmation retirée.'); }
+  catch (e) { toast('Échec de l\'enregistrement.', true); }
+}
+
+async function clearRow(id) {
+  if (!confirm('Retirer les arbitres désignés sur ce match ?')) return;
+  try { await window.dbClear(id); toast('Désignation retirée.'); }
+  catch (e) { toast('Échec de la suppression.', true); }
+}
+
+// ─────────────────────────────────────────────────────
+// CONVOCATION DES PARENTS (via Google Apps Script)
+// ─────────────────────────────────────────────────────
+const convocationActive = () => !!CONVOCATION.url && !CONVOCATION.url.startsWith('COLLE_');
+const asArray  = v => Array.isArray(v) ? v : Object.values(v || {});
+const unionArr = (a, b) => [...new Set([...asArray(a), ...asArray(b)])];
+let convocCtx = null;
+
+// Petite mention sous le statut : convocation envoyée / à envoyer
+function convocChip(m) {
+  if (!convocationActive()) return '';
+  const d = desig(m.id);
+  const who = assignedOf(m);
+  if (!who.length) return '';
+  const sent = asArray(d.convoqueA);
+  const known = new Set([...sent, ...asArray(d.sansParents)]);
+  const todo = who.filter(p => !known.has(p));
+  const confirmed = statusOf(m) === 'confirme';
+  if (todo.length) {
+    if (sent.length) return `<span class="conv conv-part">✉ À convoquer : ${todo.map(esc).join(', ')}</span>`;
+    return confirmed ? '<span class="conv conv-todo">✉ Non convoqué</span>' : '';
+  }
+  return sent.length ? '<span class="conv conv-ok">✉ Convocation envoyée</span>' : '';
+}
+
+// Clic sur « Confirmer » : fenêtre de convocation si l'envoi est configuré
+function onConfirmClick(id) {
+  const m = MATCHES.find(x => x.id === id);
+  if (!m) return;
+  if (statusOf(m) === 'confirme' || !convocationActive()) return toggleConfirm(id);
+  openConvoc(id, 'confirm');
+}
+
+function openConvoc(id, mode) {
+  const m = MATCHES.find(x => x.id === id);
+  if (!m) return;
+  const d = desig(id);
+  const who = assignedOf(m);
+  if (!who.length) { toast('Aucun arbitre désigné sur ce match.', true); return; }
+
+  convocCtx = { id, mode };
+  const dt = parse(m.date);
+  const sent = new Set(asArray(d.convoqueA));
+  const pre = who.filter(p => !sent.has(p));
+  const checked = new Set(pre.length ? pre : who);
+
+  document.getElementById('convoc-title').textContent = mode === 'resend' ? 'Envoyer la convocation' : 'Confirmer et convoquer';
+  document.getElementById('convoc-match').innerHTML =
+    `<b>${esc(m.rencontre)}</b><small>${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MOIS[dt.getMonth()]} ${dt.getFullYear()}${m.heure ? ' · ' + esc(m.heure) : ''}${m.lieu ? ' · ' + esc(m.lieu) : ''}</small>`;
+  document.getElementById('convoc-who').innerHTML = who.map(p =>
+    `<label class="who-item"><input type="checkbox" value="${esc(p)}" ${checked.has(p) ? 'checked' : ''}> ${esc(p)}${sent.has(p) ? '<em>déjà convoqué(e)</em>' : ''}</label>`).join('');
+  document.getElementById('convoc-msg').value = '';
+  document.getElementById('convoc-skip').style.display = mode === 'confirm' ? '' : 'none';
+  document.getElementById('convoc-backdrop').classList.add('open');
+}
+
+function closeConvoc() {
+  document.getElementById('convoc-backdrop').classList.remove('open');
+  convocCtx = null;
+}
+
+async function sendConvoc(withMail) {
+  if (!convocCtx) return;
+  const { id, mode } = convocCtx;
+  const m = MATCHES.find(x => x.id === id);
+  const d = desig(id);
+
+  // Confirmation seule, sans mail
+  if (!withMail) {
+    try { await window.dbSave(id, { confirme: true }); closeConvoc(); toast('Désignation confirmée (sans mail) ✓'); }
+    catch (e) { toast('Échec de l\'enregistrement.', true); }
+    return;
+  }
+
+  const chosen = [...document.querySelectorAll('#convoc-who input:checked')].map(i => i.value);
+  if (!chosen.length) { toast('Sélectionnez au moins un arbitre.', true); return; }
+
+  const btn = document.getElementById('convoc-send');
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Envoi…';
+
+  const dt = parse(m.date);
+  const all = assignedOf(m);
+  // Les notes internes du match ne sont jamais envoyées aux parents
+  const payload = {
+    secret: CONVOCATION.secret,
+    action: 'convocation',
+    matchId: m.id,
+    rencontre: m.rencontre,
+    date: `${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MOIS[dt.getMonth()]} ${dt.getFullYear()}`,
+    heure: m.heure || '',
+    lieu: m.lieu || '',
+    message: document.getElementById('convoc-msg').value.trim(),
+    arbitres: chosen.map(n => ({ nom: n, binome: all.filter(x => x !== n).join(' & ') }))
+  };
+
+  try {
+    // Pas d'en-tête personnalisé : évite la requête de pré-vérification (CORS)
+    const res = await fetch(CONVOCATION.url, { method: 'POST', body: JSON.stringify(payload) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.erreur || 'Erreur du script');
+
+    const ok = asArray(out.envoyes), ko = asArray(out.introuvables);
+    const patch = {
+      convoqueA: unionArr(d.convoqueA, ok),
+      sansParents: unionArr(d.sansParents, ko),
+      convoqueTs: Date.now()
+    };
+    if (mode === 'confirm') patch.confirme = true;
+    await window.dbSave(id, patch);
+    closeConvoc();
+
+    let msg = ok.length ? `Convocation envoyée pour ${ok.join(', ')} ✓` : 'Aucun mail envoyé';
+    if (ko.length) msg += ` · pas d'adresse parents pour ${ko.join(', ')}`;
+    toast(msg, !ok.length);
+  } catch (e) {
+    console.error(e);
+    toast('Envoi impossible : ' + (e.message && e.message !== 'Failed to fetch' ? e.message : 'vérifiez l\'URL du script et son accès « Tout le monde »'), true);
+  } finally {
+    btn.disabled = false; btn.textContent = label;
+  }
+}
+
+function copySummary() {
+  const list = window._visible || [];
+  if (!list.length) { toast('Rien à copier avec ces filtres.', true); return; }
+
+  let txt = 'DÉSIGNATIONS — Meylan Handball\n';
+  let last = '';
+  list.forEach(m => {
+    if (m.date !== last) {
+      const dt = parse(m.date);
+      txt += `\n${JOURS_LONG[dt.getDay()]} ${dt.getDate()} ${MOIS[dt.getMonth()]} ${dt.getFullYear()}\n`;
+      last = m.date;
+    }
+    const who = assignedOf(m);
+    txt += `• ${m.heure || '--:--'} — ${m.rencontre}${m.lieu ? ' (' + m.lieu + ')' : ''} : ${who.length ? who.join(' & ') : 'à désigner'}\n`;
+  });
+
+  const done = () => toast('Désignations copiées ✓');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+
+function fallbackCopy(txt, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch (e) { toast('Copie impossible sur ce navigateur.', true); }
+  document.body.removeChild(ta);
+}
+
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = err ? 'var(--ins)' : 'var(--cor)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), Math.max(2600, msg.length * 70));
+}
+
+// INIT
+renderAll();
+</script>
+</body>
+</html>
