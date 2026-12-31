@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planning — JAJ Meylan HB 25-26</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<!-- ══════════════════════════════════════════════
+     ⚙️  CONFIGURATION FIREBASE — À MODIFIER
+     1. Va sur https://console.firebase.google.com
+     2. Crée un projet → Realtime Database → mode test
+     3. Remplace les valeurs ci-dessous par tes infos
+     ══════════════════════════════════════════════ -->
+<script>
+  const FIREBASE_CONFIG = {
+    apiKey:            "COLLE_TON_API_KEY_ICI",
+    authDomain:        "ton-projet.firebaseapp.com",
+    databaseURL:       "https://ton-projet-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId:         "ton-projet",
+    storageBucket:     "ton-projet.appspot.com",
+    messagingSenderId: "123456789",
+    appId:             "1:123456789:web:abcdef"
+  };
+</script>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp }  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, push, set, remove, update }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  let DB, dbRef;
+
+  function initFirebase() {
+    try {
+      if (FIREBASE_CONFIG.apiKey === "COLLE_TON_API_KEY_ICI") { setStatus('config'); return; }
+      const app = initializeApp(FIREBASE_CONFIG);
+      DB     = getDatabase(app);
+      dbRef  = ref(DB, 'planning_mhb');
+      setStatus('connecting');
+      onValue(dbRef, (snap) => {
+        window._creneaux = snap.val() || {};
+        setStatus('online');
+        renderCalendar();
+      }, () => setStatus('offline'));
+    } catch(e) { setStatus('offline'); }
+  }
+
+  window.dbPush   = async (d)    => { const r=push(dbRef); await set(r,{...d,_ts:Date.now()}); return r.key; };
+  window.dbUpdate = async (k,d)  => update(ref(DB,`planning_mhb/${k}`),{...d,_ts:Date.now()});
+  window.dbRemove = async (k)    => remove(ref(DB,`planning_mhb/${k}`));
+
+  function setStatus(s) {
+    const dot=document.getElementById('status-dot'), lbl=document.getElementById('status-lbl');
+    if(!dot) return;
+    const m={config:['#555','Non configuré'],connecting:['#FFD100','Connexion…'],online:['#00C46A','Synchronisé'],offline:['#E8001D','Hors ligne']};
+    const [c,t]=m[s]||m.offline;
+    dot.style.background=c; lbl.textContent=t;
+  }
+
+  document.addEventListener('DOMContentLoaded', initFirebase);
+</script>
+
+<style>
+  :root {
+    --rouge:#E8001D; --noir:#0D0D0D; --blanc:#F5F2EC;
+    --gris:#1A1A1A; --gris-mid:#252525; --gris-light:#2E2E2E;
+    --accent:#FFD100; --vert:#00C46A; --bleu:#3B8BEB;
+    --texte-doux:#7A7A7A; --border:#222;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--noir);color:var(--blanc);font-family:'DM Sans',sans-serif;min-height:100vh}
+
+  .top-stripe{height:4px;background:linear-gradient(90deg,var(--rouge),var(--accent),var(--rouge))}
+
+  header{padding:2rem 3rem;display:flex;align-items:center;gap:1.5rem;border-bottom:1px solid var(--border)}
+  .logo-badge{width:48px;height:48px;background:var(--rouge);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:1.3rem;color:#fff;letter-spacing:1px;flex-shrink:0}
+  .header-text h1{font-family:'Bebas Neue';font-size:1.5rem;letter-spacing:3px;line-height:1}
+  .header-text p{font-size:.7rem;color:var(--texte-doux);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+  .status-badge{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-size:.68rem;color:var(--texte-doux);letter-spacing:1px}
+  #status-dot{width:8px;height:8px;border-radius:50%;background:#555;flex-shrink:0;transition:background .4s}
+
+  .subnav{padding:0 3rem;border-bottom:1px solid var(--border);display:flex}
+  .subnav a{padding:.85rem 1.3rem;font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--texte-doux);text-decoration:none;border-bottom:2px solid transparent;transition:.2s}
+  .subnav a.active,.subnav a:hover{color:var(--blanc);border-bottom-color:var(--rouge)}
+
+  .toolbar{padding:1.5rem 3rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+  .toolbar-title{font-family:'Bebas Neue';font-size:1.8rem;letter-spacing:4px;flex:1}
+  .toolbar-title span{color:var(--rouge)}
+  .week-nav{display:flex;align-items:center;gap:.5rem}
+  .nav-btn{background:var(--gris);border:1px solid var(--border);color:var(--texte-doux);width:34px;height:34px;border-radius:2px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .nav-btn:hover{background:var(--gris-light);color:var(--blanc)}
+  .week-label{font-family:'Bebas Neue';font-size:.9rem;letter-spacing:2px;color:var(--blanc);min-width:220px;text-align:center}
+  .btn-today{padding:.4rem .9rem;background:transparent;border:1px solid var(--border);color:var(--texte-doux);font-family:'DM Sans';font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;border-radius:2px;cursor:pointer;transition:.2s}
+  .btn-today:hover{border-color:#555;color:var(--blanc)}
+  .btn-add{background:var(--rouge);color:#fff;border:none;cursor:pointer;padding:.65rem 1.3rem;font-family:'Bebas Neue';font-size:.9rem;letter-spacing:2px;border-radius:2px;display:flex;align-items:center;gap:.4rem;transition:background .2s;white-space:nowrap}
+  .btn-add:hover{background:#c8001a}
+
+  .view-bar{padding:.8rem 3rem;border-bottom:1px solid var(--border);display:flex;gap:.5rem;align-items:center}
+  .view-btn{padding:.3rem .9rem;font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;background:var(--gris);color:var(--texte-doux);border:1px solid var(--border);border-radius:2px;cursor:pointer;transition:.2s}
+  .view-btn.active,.view-btn:hover{background:var(--gris-light);color:var(--blanc);border-color:#444}
+  .view-btn.active{border-color:var(--rouge);color:var(--rouge)}
+  .view-spacer{flex:1}
+  .legend{display:flex;gap:1rem;align-items:center}
+  .leg-item{display:flex;align-items:center;gap:.4rem;font-size:.62rem;color:var(--texte-doux);letter-spacing:1px;text-transform:uppercase}
+  .leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+  /* ─ Calendrier ─ */
+  .cal-wrap{padding:1.5rem 3rem 3rem;overflow-x:auto}
+  .week-grid{display:grid;grid-template-columns:56px repeat(7,1fr);border:1px solid var(--border);background:var(--border);min-width:700px;gap:1px}
+
+  .col-header{background:var(--gris);padding:.8rem .5rem;text-align:center}
+  .col-header .day-name{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--texte-doux)}
+  .col-header .day-num{font-family:'Bebas Neue';font-size:1.6rem;letter-spacing:1px;color:var(--blanc);width:36px;height:36px;display:flex;align-items:center;justify-content:center;margin:2px auto 0;border-radius:50%}
+  .col-header.today .day-num{background:var(--rouge);color:#fff}
+  .col-header.today .day-name{color:var(--rouge)}
+  .time-gutter{background:var(--gris)}
+
+  .day-cell{background:var(--gris);min-height:420px;padding:.5rem;position:relative;vertical-align:top;transition:background .2s}
+  .day-cell.today-col{background:#1d1200}
+  .day-cell:hover{background:var(--gris-mid)}
+  .day-cell .add-here{position:absolute;bottom:.5rem;left:.5rem;right:.5rem;border:1px dashed #333;border-radius:2px;padding:.4rem;text-align:center;font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:#333;cursor:pointer;transition:.2s;opacity:0}
+  .day-cell:hover .add-here{opacity:1;color:var(--texte-doux);border-color:#444}
+  .day-cell:hover .add-here:hover{border-color:var(--rouge);color:var(--rouge)}
+
+  .event{border-radius:2px;padding:.55rem .65rem;margin-bottom:.4rem;cursor:pointer;position:relative;overflow:hidden;transition:filter .15s,transform .15s;border-left:3px solid transparent;animation:evIn .2s ease both}
+  @keyframes evIn{from{opacity:0;transform:scaleY(.8);transform-origin:top}to{opacity:1;transform:none}}
+  .event:hover{filter:brightness(1.15);transform:translateX(2px)}
+  .event.statut-planifie{background:rgba(59,139,235,.15);border-left-color:var(--bleu)}
+  .event.statut-effectue{background:rgba(0,196,106,.12);border-left-color:var(--vert)}
+  .event.statut-manque{background:rgba(232,0,29,.12);border-left-color:var(--rouge)}
+  .event.statut-reporte{background:rgba(255,209,0,.1);border-left-color:var(--accent)}
+  .event-time{font-size:.6rem;color:var(--texte-doux);letter-spacing:1px;margin-bottom:2px}
+  .event-title{font-size:.78rem;font-weight:600;color:var(--blanc);line-height:1.3}
+  .event-arbitre{font-size:.68rem;color:var(--texte-doux);margin-top:2px}
+  .event-statut-tag{font-size:.56rem;letter-spacing:1px;text-transform:uppercase;padding:1px 5px;border-radius:1px;margin-top:4px;display:inline-block}
+  .statut-planifie .event-statut-tag{background:rgba(59,139,235,.2);color:var(--bleu)}
+  .statut-effectue .event-statut-tag{background:rgba(0,196,106,.2);color:var(--vert)}
+  .statut-manque   .event-statut-tag{background:rgba(232,0,29,.2);color:var(--rouge)}
+  .statut-reporte  .event-statut-tag{background:rgba(255,209,0,.15);color:var(--accent)}
+
+  /* ─ Liste ─ */
+  #list-view{display:none;padding:0 3rem 3rem}
+  .list-group-label{font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--texte-doux);padding:.8rem 0 .6rem;border-bottom:1px solid var(--border);margin-bottom:.5rem;display:flex;align-items:center;gap:.6rem}
+  .list-group-label::before{content:'';width:16px;height:2px;background:var(--rouge)}
+  .list-item{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;background:var(--gris);border:1px solid var(--border);border-left:3px solid transparent;margin-bottom:1px;cursor:pointer;transition:background .15s}
+  .list-item:hover{background:var(--gris-mid)}
+  .list-item.statut-planifie{border-left-color:var(--bleu)}
+  .list-item.statut-effectue{border-left-color:var(--vert)}
+  .list-item.statut-manque{border-left-color:var(--rouge)}
+  .list-item.statut-reporte{border-left-color:var(--accent)}
+  .li-date{font-family:'Bebas Neue';font-size:.88rem;letter-spacing:1px;color:var(--texte-doux);min-width:100px}
+  .li-body{flex:1}
+  .li-body strong{font-size:.82rem;color:var(--blanc)}
+  .li-body span{font-size:.7rem;color:var(--texte-doux);display:block;margin-top:1px}
+  .li-tag{font-size:.58rem;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:2px;flex-shrink:0}
+  .statut-planifie .li-tag{background:rgba(59,139,235,.15);color:var(--bleu);border:1px solid rgba(59,139,235,.3)}
+  .statut-effectue .li-tag{background:rgba(0,196,106,.12);color:var(--vert);border:1px solid rgba(0,196,106,.3)}
+  .statut-manque   .li-tag{background:rgba(232,0,29,.12);color:var(--rouge);border:1px solid rgba(232,0,29,.3)}
+  .statut-reporte  .li-tag{background:rgba(255,209,0,.1);color:var(--accent);border:1px solid rgba(255,209,0,.3)}
+
+  /* ─ Modal ─ */
+  .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .modal-backdrop.open{display:flex}
+  .modal{background:var(--gris);border:1px solid #333;border-radius:4px;width:90%;max-width:500px;max-height:90vh;overflow-y:auto;animation:slideUp .25s ease}
+  @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .modal-header{padding:1.4rem 2rem;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;justify-content:space-between}
+  .modal-header h2{font-family:'Bebas Neue';font-size:1.2rem;letter-spacing:3px}
+  .modal-close{background:none;border:none;color:var(--texte-doux);font-size:1.2rem;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:2px;transition:.2s}
+  .modal-close:hover{background:#333;color:var(--blanc)}
+  .modal-body{padding:1.8rem 2rem;display:flex;flex-direction:column;gap:1.3rem}
+  .field{display:flex;flex-direction:column;gap:.45rem}
+  .field label{font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--texte-doux)}
+  .field input,.field select,.field textarea{background:var(--gris-light);border:1px solid #333;border-radius:2px;color:var(--blanc);font-family:'DM Sans';font-size:.82rem;padding:.65rem .9rem;outline:none;transition:border-color .2s;-webkit-appearance:none;resize:none}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rouge)}
+  .field select option{background:#1a1a1a}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .modal-footer{padding:1.2rem 2rem;border-top:1px solid #2a2a2a;display:flex;gap:.8rem;justify-content:space-between;align-items:center}
+  .btn-del-modal{background:none;border:1px solid #333;color:#555;font-family:'DM Sans';font-size:.75rem;padding:.55rem 1rem;border-radius:2px;cursor:pointer;transition:.2s}
+  .btn-del-modal:hover{border-color:var(--rouge);color:var(--rouge);background:rgba(232,0,29,.08)}
+  .modal-footer-right{display:flex;gap:.7rem}
+  .btn-cancel{padding:.6rem 1.1rem;background:none;border:1px solid #333;color:var(--texte-doux);font-family:'DM Sans';font-size:.78rem;border-radius:2px;cursor:pointer;transition:.2s}
+  .btn-cancel:hover{border-color:#555;color:var(--blanc)}
+  .btn-save{padding:.6rem 1.4rem;background:var(--rouge);border:none;color:#fff;font-family:'Bebas Neue';font-size:.9rem;letter-spacing:2px;border-radius:2px;cursor:pointer;transition:background .2s}
+  .btn-save:hover{background:#c8001a}
+
+  .toast{position:fixed;bottom:2rem;right:2rem;z-index:200;background:var(--gris-light);border:1px solid #333;border-left:3px solid var(--vert);padding:.75rem 1.3rem;border-radius:3px;font-size:.76rem;color:var(--blanc);opacity:0;transform:translateY(8px);transition:.3s;pointer-events:none}
+  .toast.show{opacity:1;transform:none}
+  .day-empty{font-size:.62rem;color:#2a2a2a;text-align:center;padding:1rem 0;letter-spacing:1px;text-transform:uppercase}
+
+  footer{padding:1.2rem 3rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;margin-top:1rem}
+  footer p,footer a{font-size:.68rem;color:var(--texte-doux);text-decoration:none;letter-spacing:1px}
+  footer a:hover{color:var(--rouge)}
+  .bottom-stripe{height:4px;background:linear-gradient(90deg,var(--rouge),var(--accent),var(--rouge))}
+
+  @media(max-width:700px){
+    header,.subnav,.toolbar,.view-bar,.cal-wrap,#list-view,footer{padding-left:1.2rem;padding-right:1.2rem}
+    .toolbar{flex-direction:column;align-items:flex-start}
+    .field-row{grid-template-columns:1fr}
+    .legend{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+
+<header>
+  <div class="logo-badge">MHB</div>
+  <div class="header-text">
+    <h1>Suivi Pédagogique</h1>
+    <p>Meylan Handball · Arbitrage · Saison 25-26</p>
+  </div>
+  <div class="status-badge">
+    <div id="status-dot"></div>
+    <span id="status-lbl">Initialisation…</span>
+  </div>
+</header>
+
+<nav class="subnav">
+  <a href="index.html">Accueil</a>
+  <a href="ressources.html">Fiches d'aide</a>
+  <a href="arbitres.html">Arbitres</a>
+  <a href="planning.html" class="active">Planning</a>
+</nav>
+
+<div class="toolbar">
+  <div class="toolbar-title">Planning <span>Désignations</span></div>
+  <div class="week-nav">
+    <button class="nav-btn" onclick="shiftWeek(-1)">‹</button>
+    <div class="week-label" id="week-label"></div>
+    <button class="nav-btn" onclick="shiftWeek(1)">›</button>
+  </div>
+  <button class="btn-today" onclick="goToday()">Aujourd'hui</button>
+  <button class="btn-add" onclick="openModal(null,null)">＋ Ajouter</button>
+</div>
+
+<div class="view-bar">
+  <button class="view-btn active" id="vbtn-week" onclick="setView('week')">Semaine</button>
+  <button class="view-btn" id="vbtn-list" onclick="setView('list')">Liste</button>
+  <div class="view-spacer"></div>
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--bleu)"></div>Planifié</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--vert)"></div>Effectué</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--rouge)"></div>Manqué</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--accent)"></div>Reporté</div>
+  </div>
+</div>
+
+<div class="cal-wrap" id="week-view">
+  <div class="week-grid" id="week-grid"></div>
+</div>
+<div id="list-view"></div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="handleBackdropClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Ajouter un créneau</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Intitulé du match / événement *</label>
+        <input type="text" id="f-titre" placeholder="ex : MHB U13 vs GUC">
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date *</label><input type="date" id="f-date"></div>
+        <div class="field"><label>Heure</label><input type="time" id="f-heure" value="10:00"></div>
+      </div>
+      <div class="field">
+        <label>Arbitre désigné</label>
+        <select id="f-arbitre"><option value="">— Sélectionner —</option></select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Statut</label>
+          <select id="f-statut">
+            <option value="planifie">Planifié</option>
+            <option value="effectue">Effectué</option>
+            <option value="manque">Manqué</option>
+            <option value="reporte">Reporté</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Suivi pédagogique</label>
+          <select id="f-suivi">
+            <option value="non">Non réalisé</option>
+            <option value="oui">Réalisé ✓</option>
+            <option value="na">N/A</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Salle / Lieu</label><input type="text" id="f-lieu" placeholder="ex : Gymsport Meylan"></div>
+      <div class="field"><label>Observations</label><textarea id="f-obs" rows="2" placeholder="Remarque libre…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-del-modal" id="btn-del-modal" style="visibility:hidden" onclick="deleteEvent()">Supprimer</button>
+      <div class="modal-footer-right">
+        <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+        <button class="btn-save" onclick="saveEvent()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p>© 2025-2026 Meylan Handball Club · Responsable Arbitrage</p>
+  <a href="index.html">← Retour à l'accueil</a>
+</footer>
+<div class="bottom-stripe"></div>
+
+<script>
+  const JOURS  = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const MOIS   = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const S_LBL  = {planifie:'Planifié',effectue:'Effectué',manque:'Manqué',reporte:'Reporté'};
+
+  let currentMonday = getMonday(new Date());
+  let currentView   = 'week';
+  let editingKey    = null;
+
+  function getMonday(d) {
+    const dt=new Date(d), day=dt.getDay(), diff=day===0?-6:1-day;
+    dt.setDate(dt.getDate()+diff); dt.setHours(0,0,0,0); return dt;
+  }
+  const fmt    = d => d.toISOString().slice(0,10);
+  const fmtDD  = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+  const fmtFul = d => `${JOURS[(d.getDay()+6)%7]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+
+  function shiftWeek(n){ currentMonday.setDate(currentMonday.getDate()+n*7); renderCalendar(); }
+  function goToday()   { currentMonday=getMonday(new Date()); renderCalendar(); }
+  function setView(v)  {
+    currentView=v;
+    document.getElementById('week-view').style.display = v==='week'?'':'none';
+    document.getElementById('list-view').style.display = v==='list'?'':'none';
+    document.getElementById('vbtn-week').classList.toggle('active',v==='week');
+    document.getElementById('vbtn-list').classList.toggle('active',v==='list');
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const cr = window._creneaux||{};
+    // label semaine
+    const end=new Date(currentMonday); end.setDate(end.getDate()+6);
+    document.getElementById('week-label').textContent=`${fmtDD(currentMonday)} — ${fmtDD(end)} ${MOIS[end.getMonth()]} ${end.getFullYear()}`;
+    if(currentView==='week') renderWeek(cr); else renderList(cr);
+    populateArbitreSelect();
+  }
+
+  function renderWeek(cr) {
+    const grid=document.getElementById('week-grid');
+    const today=fmt(new Date());
+    const days=[]; for(let i=0;i<7;i++){const d=new Date(currentMonday);d.setDate(d.getDate()+i);days.push(d);}
+
+    let html=`<div class="col-header time-gutter"></div>`;
+    days.forEach(d=>{
+      const isT=fmt(d)===today;
+      html+=`<div class="col-header${isT?' today':''}"><div class="day-name">${JOURS[(d.getDay()+6)%7]}</div><div class="day-num">${d.getDate()}</div></div>`;
+    });
+    html+=`<div class="time-gutter"></div>`;
+    days.forEach(d=>{
+      const key=fmt(d), isT=key===today;
+      const evts=Object.entries(cr).filter(([,v])=>v.date===key).sort(([,a],[,b])=>(a.heure||'').localeCompare(b.heure||''));
+      const inner=evts.length===0?`<div class="day-empty">—</div>`:evts.map(([k,v])=>evtHtml(k,v)).join('');
+      html+=`<div class="day-cell${isT?' today-col':''}">${inner}<div class="add-here" onclick="openModal(null,'${key}')">+ Ajouter</div></div>`;
+    });
+    grid.innerHTML=html;
+  }
+
+  function evtHtml(key,v){
+    return `<div class="event statut-${v.statut||'planifie'}" onclick="openModal('${key}',null)">
+      ${v.heure?`<div class="event-time">${v.heure}</div>`:''}
+      <div class="event-title">${v.titre||'Sans titre'}</div>
+      ${v.arbitre?`<div class="event-arbitre">🧑‍⚖️ ${v.arbitre}</div>`:''}
+      <div class="event-statut-tag">${S_LBL[v.statut]||v.statut}</div>
+    </div>`;
+  }
+
+  function renderList(cr) {
+    const listDiv=document.getElementById('list-view');
+    const groups={};
+    Object.entries(cr).sort(([,a],[,b])=>(a.date||'').localeCompare(b.date||'')).forEach(([k,v])=>{
+      if(!v.date)return;
+      const d=new Date(v.date+'T12:00:00'), mon=fmt(getMonday(d));
+      if(!groups[mon])groups[mon]=[];
+      groups[mon].push([k,v]);
+    });
+    if(!Object.keys(groups).length){
+      listDiv.innerHTML=`<div style="padding:3rem;text-align:center;color:var(--texte-doux);font-size:.82rem">Aucun créneau enregistré.</div>`; return;
+    }
+    let html='';
+    Object.entries(groups).sort().forEach(([mon,evts])=>{
+      const md=new Date(mon+'T12:00:00'), ed=new Date(md); ed.setDate(ed.getDate()+6);
+      html+=`<div class="list-group-label">Semaine du ${md.getDate()} au ${ed.getDate()} ${MOIS[ed.getMonth()]} ${ed.getFullYear()}</div>`;
+      evts.forEach(([k,v])=>{
+        const d=new Date(v.date+'T12:00:00');
+        html+=`<div class="list-item statut-${v.statut||'planifie'}" onclick="openModal('${k}',null)">
+          <div class="li-date">${fmtFul(d)}${v.heure?' · '+v.heure:''}</div>
+          <div class="li-body"><strong>${v.titre||'Sans titre'}</strong><span>${v.arbitre?'🧑‍⚖️ '+v.arbitre+(v.lieu?' · ':' '):''}${v.lieu||''}</span></div>
+          <span class="li-tag">${S_LBL[v.statut]||v.statut}</span>
+        </div>`;
+      });
+    });
+    listDiv.innerHTML=html;
+  }
+
+  function populateArbitreSelect() {
+    const sel=document.getElementById('f-arbitre');
+    const cur=sel.value;
+    const arbs=JSON.parse(localStorage.getItem('mhb_arbitres')||'[]').filter(a=>a.statut==='actif').sort((a,b)=>a.nom.localeCompare(b.nom));
+    let opts=`<option value="">— Sélectionner —</option><option value="__manuel__">✏️ Saisie manuelle…</option>`;
+    if(arbs.length) opts+=`<optgroup label="Arbitres actifs">`+arbs.map(a=>`<option value="${a.prenom} ${a.nom.toUpperCase()}">${a.prenom} ${a.nom.toUpperCase()}</option>`).join('')+`</optgroup>`;
+    sel.innerHTML=opts;
+    if(cur&&cur!=='__manuel__') sel.value=cur;
+    sel.onchange=()=>{
+      if(sel.value==='__manuel__'){
+        const v=prompt('Nom de l\'arbitre :');
+        if(v){const o=new Option(v,v,true,true);sel.add(o);sel.value=v;}else sel.value='';
+      }
+    };
+  }
+
+  function openModal(key, dateDefault) {
+    editingKey=key;
+    document.getElementById('modal-title').textContent=key?'Modifier le créneau':'Ajouter un créneau';
+    document.getElementById('btn-del-modal').style.visibility=key?'visible':'hidden';
+    populateArbitreSelect();
+    if(key){
+      const v=(window._creneaux||{})[key]||{};
+      document.getElementById('f-titre').value  =v.titre||'';
+      document.getElementById('f-date').value   =v.date||'';
+      document.getElementById('f-heure').value  =v.heure||'';
+      document.getElementById('f-statut').value =v.statut||'planifie';
+      document.getElementById('f-suivi').value  =v.suivi||'non';
+      document.getElementById('f-lieu').value   =v.lieu||'';
+      document.getElementById('f-obs').value    =v.obs||'';
+      const selA=document.getElementById('f-arbitre');
+      if(v.arbitre){
+        if(![...selA.options].find(o=>o.value===v.arbitre)) selA.add(new Option(v.arbitre,v.arbitre));
+        selA.value=v.arbitre;
+      } else selA.value='';
+    } else {
+      ['f-titre','f-lieu','f-obs'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('f-date').value  =dateDefault||fmt(new Date());
+      document.getElementById('f-heure').value ='10:00';
+      document.getElementById('f-statut').value='planifie';
+      document.getElementById('f-suivi').value ='non';
+      document.getElementById('f-arbitre').value='';
+    }
+    document.getElementById('modal-backdrop').classList.add('open');
+    setTimeout(()=>document.getElementById('f-titre').focus(),100);
+  }
+
+  function closeModal(){ document.getElementById('modal-backdrop').classList.remove('open'); editingKey=null; }
+  function handleBackdropClick(e){ if(e.target===document.getElementById('modal-backdrop')) closeModal(); }
+
+  async function saveEvent(){
+    const titre=document.getElementById('f-titre').value.trim();
+    const date=document.getElementById('f-date').value;
+    if(!titre||!date){showToast('Titre et date sont obligatoires.','error');return;}
+    const data={titre,date,
+      heure:  document.getElementById('f-heure').value||null,
+      arbitre:document.getElementById('f-arbitre').value||null,
+      statut: document.getElementById('f-statut').value,
+      suivi:  document.getElementById('f-suivi').value,
+      lieu:   document.getElementById('f-lieu').value.trim()||null,
+      obs:    document.getElementById('f-obs').value.trim()||null,
+    };
+    if(editingKey){ await window.dbUpdate(editingKey,data); showToast('Créneau mis à jour ✓'); }
+    else           { await window.dbPush(data);             showToast('Créneau ajouté ✓'); }
+    closeModal();
+  }
+
+  async function deleteEvent(){
+    if(!editingKey||!confirm('Supprimer ce créneau ?')) return;
+    await window.dbRemove(editingKey);
+    showToast('Créneau supprimé.'); closeModal();
+  }
+
+  function showToast(msg,type='ok'){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.style.borderLeftColor=type==='error'?'var(--rouge)':'var(--vert)';
+    t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800);
+  }
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape') closeModal();
+    const inModal=document.getElementById('modal-backdrop').classList.contains('open');
+    if(!inModal && e.key==='ArrowLeft')  shiftWeek(-1);
+    if(!inModal && e.key==='ArrowRight') shiftWeek(1);
+  });
+
+  window._creneaux={};
+  renderCalendar();
+</script>
+</body>
+</html>
